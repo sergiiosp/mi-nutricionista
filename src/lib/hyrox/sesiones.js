@@ -188,10 +188,13 @@ export function construirSesion(ctx) {
         bloques.push({ titulo: '4 × 400 m', lineas: [`Ritmo ${km(rit.cortas)} sin forzar`, '2 min de descanso: tienes que acabar con ganas'] });
         distancia = 5; duracion = 35;
       } else {
-        const n = vol(5, 8);
+        const n = Math.min(7, vol(5, 7));
+        // Con un objetivo más rápido que tu carrera, el ritmo se acerca a él semana a semana (del 30 al 70 % del
+        // camino): de 5:02 a unos 4:40 para Sergio, camino de los 4:30 del 1:02
+        const r = rit.hyroxObjetivo ? rit.hyrox - (rit.hyrox - rit.hyroxObjetivo) * (0.3 + 0.4 * p) : rit.hyrox;
         titulo = `${n} × 1 km a ritmo HYROX`;
-        bloques.push({ titulo: `${n} × 1.000 m`, lineas: [`Ritmo HYROX: ${km(rit.hyrox)}`, '75 s de descanso de pie (como en el roxzone)', 'Clava el ritmo en todas: ni la primera más rápida ni la última más lenta'] });
-        distancia = n + 4; duracion = 20 + n * (rit.hyrox / 60 + 1.25);
+        bloques.push({ titulo: `${n} × 1.000 m`, lineas: [`Ritmo HYROX: ${km(r)}`, ...(rit.hyroxObjetivo ? [`Camino de tu objetivo (${km(rit.hyroxObjetivo)})`] : []), '75 s de descanso de pie (como en el roxzone)', 'Clava el ritmo en todas: ni la primera más rápida ni la última más lenta'] });
+        distancia = n + 4; duracion = 20 + n * (r / 60 + 1.25);
       }
       break;
     }
@@ -232,15 +235,39 @@ export function construirSesion(ctx) {
         taper: [['sentadilla', '2 × 5 (ligero)'], ['cajon', '3 × 3'], ['plancha', '2 × 30 s']],
       }[fase] || [];
       const piernaSinGym = [['bulgara', '4 × 10 por pierna'], ['pm_una_pierna', '4 × 10 por pierna'], ['zancada_salto', '3 × 10'], ['sprint_cuesta', '6 × 15 s'], ['plancha', '3 × 45 s']];
-      let lista = P ? (sinGym && fase !== 'taper' ? piernaSinGym : pierna) : sinGym && fase !== 'taper' ? sinMaquinas : conGym;
+      // Con torso y brazos aparte (Configurar), la fuerza es solo de tren inferior: A pierna (sentadilla, zancadas,
+      // trineo) y B cadera (peso muerto rumano, hip thrust, farmers). Antes repetía press, remo, dominadas y jalón
+      // del torso, y la espalda sumaba 28 series a la semana
+      const soloPierna = !P && (config.torso?.dias?.length || 0) > 0;
+      const inferior = {
+        base: B
+          ? [['pmr', '4 × 8'], ['hipthrust', '3 × 10'], ['farmer_pesado', '3 × 40 m'], ['plancha_lateral', '3 × 30 s por lado']]
+          : [['sentadilla', '4 × 8'], ['zancadas', '3 × 10 por pierna'], sled, ['plancha', '3 × 40 s']],
+        construccion: B
+          ? [['pmr', '4 × 6'], ['hipthrust', '3 × 8'], ['farmer_pesado', '4 × 40 m'], ['plancha', '3 × 45 s']]
+          : [['sentadilla', '4 × 6'], sled, ['thrusters', '3 × 10'], ['plancha', '3 × 45 s']],
+        especifico: B
+          ? [['pmr', '3 × 6'], ['hipthrust', '3 × 8'], ['farmer_pesado', '3 × 50 m']]
+          : [['sentadilla', '3 × 5 (pesado)'], ['cajon', '4 × 5'], ['thrusters', '3 × 12'], ['plancha', '3 × 45 s']],
+        taper: [['sentadilla', '2 × 5 (ligero)'], ['cajon', '3 × 3'], ['plancha', '2 × 30 s']],
+      }[fase] || [];
+      const inferiorSinGym = B
+        ? [['pm_una_pierna', '4 × 10 por pierna'], ['puente', '3 × 12 por pierna'], ['plancha_lateral', '3 × 30 s por lado']]
+        : [['bulgara', '4 × 10 por pierna'], ['zancada_salto', '3 × 10'], ['sprint_cuesta', '6 × 15 s'], ['plancha', '3 × 45 s']];
+      let lista = P ? (sinGym && fase !== 'taper' ? piernaSinGym : pierna)
+        : soloPierna ? (sinGym && fase !== 'taper' ? inferiorSinGym : inferior)
+        : sinGym && fase !== 'taper' ? sinMaquinas : conGym;
       // En una semana de descarga, una serie menos en cada ejercicio (como dice el título del bloque)
       const menos = factor < 0.9 ? 1 : 0;
       if (fase !== 'taper') lista = lista.map(([id, s]) => [id, masSeries(s, ex.series - menos)]);
       // Más espalda (Configurar → «Más espalda»): jalón ancho y remo para ensanchar los dorsales, sin quitar nada
-      if (config.espalda && !P && !sinGym && fase !== 'taper') lista = [...lista, B ? ['jalon', `${3 - menos} × 10-12 (agarre ancho)`] : ['remo_mancuerna', `${3 - menos} × 10 por brazo`]];
+      if (config.espalda && !P && !soloPierna && !sinGym && fase !== 'taper') lista = [...lista, B ? ['jalon', `${3 - menos} × 10-12 (agarre ancho)`] : ['remo_mancuerna', `${3 - menos} × 10 por brazo`]];
       lista = sinRepetir(lista, lesiones);
       titulo = P
         ? (sinGym ? 'Pierna sin gimnasio' : fase === 'taper' ? 'Pierna ligera' : 'Pierna completa')
+        : soloPierna
+        ? (sinGym ? `Fuerza sin gimnasio: ${B ? 'cadera' : 'pierna'}` : fase === 'taper' ? 'Fuerza ligera'
+          : `${fase === 'especifico' ? 'Fuerza y potencia' : 'Fuerza'} ${B ? 'B: cadera (peso muerto y glúteo)' : 'A: pierna (sentadilla y trineo)'}`)
         : sinGym
         ? (B ? 'Fuerza sin gimnasio: cadera y tirón' : 'Fuerza sin gimnasio: pierna y empuje')
         : fase === 'taper' ? 'Fuerza ligera'
@@ -255,7 +282,7 @@ export function construirSesion(ctx) {
       ejercicios = aRegistrables(lista, lesiones);
       notas.push(sinGym ? 'Sin máquinas: haz las repeticiones lentas y controladas (3 s al bajar) para que cueste de verdad. Descansa 60-90 s.' : `Termina cada serie con ${ex.rir} repeticiones en reserva. Descansa 90-120 s en los ejercicios grandes.`);
       if (ex.tecnicas && fase !== 'taper') notas.push('Muy exigente: en la última serie de los dos últimos ejercicios haz un dropset (baja el peso un 25-30 % y sigue hasta el fallo técnico).');
-      duracion = fase === 'taper' ? 30 : Math.round(55 * ex.duracion * Math.min(1, factor + 0.1));
+      duracion = fase === 'taper' ? 30 : Math.round((soloPierna ? 45 : 55) * ex.duracion * Math.min(1, factor + 0.1));
       break;
     }
     case 'torso': {
@@ -315,7 +342,8 @@ export function construirSesion(ctx) {
       break;
     }
     case 'compromised': {
-      const rondas = factor < 0.9 ? 3 : vol(3, 5);
+      // Como mucho 5 rondas: con la exigencia alta salían 6 (88 min) y la semana saltaba de 28 a 38 km
+      const rondas = factor < 0.9 ? 3 : Math.min(5, vol(3, 5));
       const ids = ESTACIONES.map((e) => e.id);
       const sel = Array.from({ length: rondas }, (_, i) => ids[(semana * 2 + i) % 8]);
       titulo = `Compromised running ${rondas} rondas`;

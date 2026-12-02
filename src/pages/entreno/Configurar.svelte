@@ -26,6 +26,7 @@
   let t5k = $state(previa.marcas?.t5k ? mmss(previa.marcas.t5k) : '');
   let ski = $state(previa.marcas?.ski1000 ? mmss(previa.marcas.ski1000) : '');
   let row = $state(previa.marcas?.row1000 ? mmss(previa.marcas.row1000) : '');
+  let media = $state(previa.marcas?.tMedia ? hms(previa.marcas.tMedia) : '');
   // Tu última HYROX (solo lectura) y tu objetivo de tiempo, en la categoría que tenías guardada
   const ultima = previa.ultimaCarrera?.km?.length === 8 ? previa.ultimaCarrera : null;
   const suma = (t) => ({ km: t.km.reduce((a, b) => a + b, 0), est: Object.values(t.estaciones).reduce((a, b) => a + b, 0), rox: t.roxzone });
@@ -76,7 +77,7 @@
       torso: torso.length ? { dias: torso, hora: horaTorso } : null,
       espalda,
       masCarrera: masCarrera.length ? { dias: masCarrera, hora: horaCarreraExtra } : null,
-      marcas: { ...(previa.marcas || {}), t5k: marca(t5k, 900, 3600), ski1000: marca(ski, 150, 480), row1000: marca(row, 150, 480) },
+      marcas: { ...(previa.marcas || {}), t5k: marca(t5k, 900, 3600), ski1000: marca(ski, 150, 480), row1000: marca(row, 150, 480), tMedia: marca(media, 3600, 14400) },
     };
     // Objetivo nuevo (en la categoría elegida): se reparte por tramos como el que tenías o como tu estimación
     if (objetivoTxt !== objetivoIni) {
@@ -120,6 +121,7 @@
     <CampoTiempo etiqueta="5 km" bind:value={t5k} ejemplo="25:00" />
     <CampoTiempo etiqueta="SkiErg 1.000 m" bind:value={ski} ejemplo="4:30" />
     <CampoTiempo etiqueta="Remo 1.000 m" bind:value={row} ejemplo="4:10" />
+    <CampoTiempo etiqueta="Medio maratón" bind:value={media} ejemplo="1:55:00" horas />
   </div>
   {#if ultima}
     <div class="tarjeta ultima-c">

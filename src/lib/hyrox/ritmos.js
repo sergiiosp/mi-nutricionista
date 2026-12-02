@@ -47,14 +47,25 @@ export function ritmos(config, perfil, ajusteSeg = 0) {
   const r5k = t5k / 5 + ajusteSeg;
   const ski = (m.ski1000 || SKI[config.nivel] * (mujer ? 1.12 : 1)) / 2;
   const row = (m.row1000 || ROW[config.nivel] * (mujer ? 1.12 : 1)) / 2;
+  // Con un medio maratón, los ritmos de fondo salen también de él y manda el más lento: un 5 km rápido no
+  // convierte la zona 2 en un ritmo que no aguantas una hora (Sergio: 5 km en 24:00 y medio en 2:00)
+  const rMedia = m.tMedia ? m.tMedia / 21.0975 + ajusteSeg : null;
+  // Ritmo HYROX: el de tu última carrera (de media por km), ajustado si tu 5 km ha mejorado desde entonces; sin
+  // carrera, la fórmula por nivel. Antes salía 5:34 para quien ya había corrido a 5:02 en carrera
+  const ult = config.ultimaCarrera;
+  const kmReal = ult?.km?.length ? ult.km.reduce((a, b) => a + b, 0) / ult.km.length : null;
+  const hyroxReal = kmReal ? kmReal * (m.t5k && ult.t5k ? m.t5k / ult.t5k : 1) + ajusteSeg : null;
+  const obj = config.objetivo?.km?.length ? config.objetivo.km.reduce((a, b) => a + b, 0) / config.objetivo.km.length : null;
   return {
     t5k,
     r5k,
-    z2: r5k * 1.3,
-    umbral: r5k * 1.07,
+    z2: Math.max(r5k * 1.3, rMedia ? rMedia * 1.17 : 0),
+    umbral: Math.max(r5k * 1.07, rMedia ? rMedia * 0.96 : 0),
     intervalo: r5k * 0.99,
     cortas: r5k * 0.94,
-    hyrox: r5k * nivel.carrera,
+    hyrox: hyroxReal || r5k * nivel.carrera,
+    // El ritmo por km de tu objetivo (4:30 para el 1:02 en Doubles): la fase específica se acerca a él
+    hyroxObjetivo: obj && hyroxReal && obj < hyroxReal ? obj : null,
     ski500: ski,
     row500: row,
     estimado: !m.t5k,

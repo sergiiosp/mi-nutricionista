@@ -582,6 +582,20 @@ export function jueves2026() {
   });
 }
 
+// Semana mejor repartida (Sergio, 2-dic: «¿tiene sentido fuerza A y torso B el mismo día y luego nada?»): el torso
+// pasa al martes y al jueves por la tarde, la fuerza de la mañana queda solo de pierna (sin «Más espalda», que
+// duplicaba remo y jalón) y su medio maratón (2:00, 25-oct) ancla la zona 2 y el umbral. Una sola vez
+export function reparto2026() {
+  const e = get(estado);
+  if (!e.hyrox?.config || e.migraciones?.reparto2026) return;
+  actualizar((x) => {
+    const c = x.hyrox.config;
+    const torso = c.torso?.dias?.join() === '1,5' ? { ...c.torso, dias: [2, 4] } : c.torso;
+    x.hyrox.config = { ...c, torso, espalda: torso ? false : c.espalda, marcas: { ...(c.marcas || {}), tMedia: c.marcas?.tMedia || 7200 } };
+    x.migraciones = { ...x.migraciones, reparto2026: true };
+  });
+}
+
 // Sin natación (no la hacía) y, en su lugar, torso y brazos esos días por la tarde: Sergio quiere más músculo y ve
 // poca fuerza (buzón del 2-dic). Lunes: espalda y bíceps (con el curl en escalera); viernes: pecho, hombro y tríceps.
 // Una sola vez y solo si la natación seguía como se puso el 15-nov

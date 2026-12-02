@@ -48,6 +48,12 @@ const PLANTILLAS_FISICO = {
 };
 // Volumen de carrera y estaciones según la exigencia que elijas
 const FACTOR_EXIGENCIA = { normal: 1, exigente: 1.1, muy: 1.2 };
+// Lo que pide piernas frescas: tras una carrera corta, al día siguiente y al otro se cambia por rodaje suave
+// El mismo día, primero la sesión de la mañana
+const porFechaYHora = (a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || '');
+const KM_RUN = ['rodaje', 'series', 'umbral', 'largo', 'compromised', 'simulacro', 'popular'];
+const kmCarrera = (l) => l.filter((s) => KM_RUN.includes(s.tipo)).reduce((a, s) => a + (s.distancia || 0), 0);
+const RUN_FUERTE = ['series', 'umbral', 'largo', 'compromised', 'simulacro', 'estaciones'];
 
 const ordenSemana = (d) => (d + 6) % 7; // lunes = 0 … domingo = 6
 const fechaDe = (iso) => new Date(`${iso}T12:00:00`);
@@ -198,9 +204,10 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       const id = `s${w}-nat${d}`;
       semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.natacion.hora || '18:00', ...construirSesion({ tipo: 'natacion', fase, p, factor, semana: w, config, perfil, rit }) });
     }
-    // Torso y brazos por la tarde (Configurar): más músculo sin quitar nada del plan. Sergio lo eligió el 2-dic en
-    // lugar de la natación. Con dos días, el primero es de espalda y bíceps (el lunes, tras pierna y empuje) y el
-    // segundo de pecho, hombro y tríceps (el viernes, tras cadera y tirón); con uno solo, torso completo
+    // Torso y brazos por la tarde (Configurar): más músculo. Sergio lo eligió el 2-dic en lugar de la natación y el
+    // mismo día pidió repartirlo mejor: martes (tras las series) y jueves (tras el rodaje), con la fuerza de la
+    // mañana solo de pierna. Con dos días, el primero es de espalda y bíceps y el segundo de pecho, hombro y
+    // tríceps; con uno solo, torso completo
     const diasTorso = [...new Set(config.torso?.dias || [])].sort((a, b) => ordenSemana(a) - ordenSemana(b));
     diasTorso.forEach((d, i) => {
       const fecha = sumarDias(lunes, ordenSemana(d));
@@ -220,7 +227,7 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       const hora = config.masCarrera.hora || config.hora || '18:00';
       semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora, ...construirSesion({ tipo: 'rodaje', fase, p, factor, semana: w, config, perfil, rit, extra: true }), titulo: hora >= '14:00' ? 'Rodaje suave de tarde' : 'Rodaje suave' });
     }
-    semana.sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha));
+    semana.sesiones.sort(porFechaYHora);
     semana.volumen = semana.sesiones.reduce((s, x) => s + x.duracion, 0);
     semanas.push(semana);
     sesiones.push(...semana.sesiones);
@@ -229,11 +236,25 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
   // Carreras populares y viajes de tu agenda: puesta a punto, la carrera, recuperación y días de caminar
   const cargasExtra = [];
   const sueltas = aplicarAgenda(semanas, agenda, { config, perfil, rit: ritmos(config, perfil), cargasExtra });
+  // Kilómetros: como mucho un 15 % más que la semana más larga hasta entonces (sin contar descargas), ya con las
+  // carreras de la agenda puestas. Si se pasa, se acorta el largo (nunca por debajo de 45 min). Solo en semanas que
+  // aún no han empezado
+  const rz2 = ritmos(config, perfil).z2;
+  semanas.forEach((semana, i) => {
+    const anteriores = semanas.slice(0, i).filter((x) => !x.deload).map((x) => kmCarrera(x.sesiones));
+    const largo = semana.sesiones.find((s) => s.tipo === 'largo' && s.id.startsWith(`s${semana.w}-`));
+    if (semana.deload || !anteriores.length || semana.lunes <= hoy || !largo) return;
+    const exceso = kmCarrera(semana.sesiones) - Math.max(...anteriores) * 1.15;
+    const dur = Math.max(45, Math.round(largo.duracion - (exceso * rz2) / 60));
+    if (exceso <= 0.5 || dur >= largo.duracion) return;
+    const nuevo = { ...largo, duracion: dur, distancia: Math.round(((dur * 60) / rz2) * 10) / 10, bloques: largo.bloques.map((bl, j) => (j === 0 ? { ...bl, titulo: bl.titulo.replace(/^\d+ min/, `${dur} min`) } : bl)) };
+    semana.sesiones = semana.sesiones.map((s) => (s === largo ? nuevo : s));
+  });
   // Cómo llegas ese día (sueño, agujetas, energía): si vienes tocado, la sesión se suaviza
   for (const w of semanas) w.sesiones = w.sesiones.map((s) => (forma[s.fecha]?.nivel && forma[s.fecha].nivel !== 'bien' && s.tipo !== 'carrera' ? suavizar(s, forma[s.fecha].nivel, ritmos(config, perfil)) : s));
   sesiones.length = 0;
   for (const w of semanas) {
-    w.sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha));
+    w.sesiones.sort(porFechaYHora);
     w.volumen = w.sesiones.reduce((s, x) => s + (x.duracion || 0), 0);
     sesiones.push(...w.sesiones);
   }
@@ -256,7 +277,7 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       sesiones.push(s);
       // En la semana de la carrera, también en su lista (si no, Entreno no los enseña)
       const w = semanas.find((x) => s.fecha >= x.lunes && s.fecha <= sumarDias(x.lunes, 6));
-      if (w) { s.semana = w.w; s.fase = w.fase; w.sesiones.push(s); w.sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha)); }
+      if (w) { s.semana = w.w; s.fase = w.fase; w.sesiones.push(s); w.sesiones.sort(porFechaYHora); }
     }
   }
 
@@ -278,11 +299,11 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
     sesiones.push(s);
     if (semana) {
       semana.sesiones.push(s);
-      semana.sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha));
+      semana.sesiones.sort(porFechaYHora);
       semana.volumen += s.duracion;
     }
   }
-  sesiones.sort((a, b) => a.fecha.localeCompare(b.fecha));
+  sesiones.sort(porFechaYHora);
 
   for (const s of sesiones) s.kcal = kcalSesionHyrox(s, perfil?.peso || 75);
   const porFecha = {};
@@ -451,6 +472,22 @@ function aplicarAgenda(semanas, agenda, { config, perfil, rit, cargasExtra }) {
         });
       }
       quitar((s) => antes(s) >= 0 && antes(s) <= 1);
+      // Después, sin prisa: el día siguiente la fuerza va ligera y el largo de dos días después se queda en 45 min
+      // suaves (con el 10 km del jueves 31, el viernes salían pierna pesada y torso, y el sábado 75 min)
+      for (const w of semanas) {
+        w.sesiones = w.sesiones.map((s) => {
+          const d = -antes(s);
+          if (d === 1 && s.ejercicios?.length && s.tipo === 'fuerza') return ligera(s, `Ayer corriste tu ${nombreEv}: una serie menos, un 70 % del peso y nada de saltos.`, true);
+          if ((d === 1 || d === 2) && RUN_FUERTE.includes(s.tipo)) {
+            return rodajeSuave(s, {
+              dur: d === 1 ? 30 : 45, titulo: d === 1 ? 'Trote suave tras tu carrera' : 'Rodaje suave tras tu carrera',
+              lineas: [`Ritmo ${mmss(rit.z2 + 15)}/km o más lento`, 'Sin mirar el reloj: solo soltar piernas'],
+              nota: `Tu ${nombreEv} fue hace ${d === 1 ? 'un día' : 'dos días'}: hoy, solo rodar suave.`,
+            }, rit);
+          }
+          return s;
+        });
+      }
     }
     poner({ id: `ev-${ev.id}`, fecha: F, fechaOriginal: F, hora: ev.hora || '09:00', ...sesionCarrera(ev, km, rit, perfil) });
   }
