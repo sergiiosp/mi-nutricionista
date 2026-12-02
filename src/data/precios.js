@@ -1,5 +1,5 @@
 // Generado por scripts/actualizar-precios.mjs — no editar a mano.
-export const PRECIOS_INFO = {"almacen":"mad1","actualizado":"2026-11-30T16:20:05.499Z"};
+export const PRECIOS_INFO = {"almacen":"mad1","actualizado":"2026-12-02T08:50:32.502Z"};
 export const PRECIOS = {
  "2622": {
   "nombre": "Burger de pollo",
@@ -3839,6 +3839,21 @@ export const PRECIOS = {
   "url": "https://tienda.mercadona.es/product/60595/sopa-cebolla-hacendado",
   "categoria": "Conservas, caldos y cremas",
   "subcategoria": "Sopa y caldo",
+  "disponible": true
+ },
+ "60722": {
+  "nombre": "Chocolate negro 85% cacao Hacendado",
+  "formato": "Tableta · 0.1 kg",
+  "precio": 1.75,
+  "precioRef": 17.5,
+  "unidadRef": "kg",
+  "contenido": 100,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/cb7d3bfd6ed5ad578883c843a9945b03.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/60722/chocolate-negro-85-cacao-hacendado-tableta",
+  "categoria": "Azúcar, caramelos y chocolate",
+  "subcategoria": "Chocolate",
   "disponible": true
  },
  "60956": {

@@ -1,6 +1,6 @@
 // Contenido de cada tipo de sesión: calentamiento, bloques con ritmos y pesos, y vuelta a la calma.
 import { ESTACIONES, estacionPorId, pesoEstacion, ejercicio } from '../../data/hyrox.js';
-import { mmss } from './ritmos.js';
+import { mmss, pulsoMaximo } from './ritmos.js';
 
 export const TIPOS = {
   rodaje: { nombre: 'Rodaje suave', emoji: '🏃', color: 'azul', rpe: 4, met: 8, carbos: 0, clase: 'carrera' },
@@ -144,16 +144,45 @@ export function construirSesion(ctx) {
       break;
     }
     case 'series': {
-      if (fase === 'base') {
-        const n = vol(6, 10);
+      // VO2 máx: los métodos que Sergio guardó el 2-dic (4×4 noruego, 5×1 km, 8×400 m, fartlek 3′/1′, 30/15, 15/15 y
+      // Tabata), uno distinto cada semana. En la base, los cortos; en la construcción, el 4×4 y el 5×1 km
+      const fc = pulsoMaximo(perfil);
+      const pulso9095 = fc ? [`Pulso ${Math.round(fc.fc * 0.9)}–${Math.round(fc.fc * 0.95)} ppm (90-95 % de tu máximo${fc.estimado ? ', estimado por tu edad' : ''})`] : ['Al 90-95 % de tu pulso máximo: duro, pero sostenible los 4 min'];
+      // (en la construcción las series van en semanas alternas: se cambia de método cada dos semanas)
+      const metodo = fase === 'base' ? ['400', '30-15', 'fartlek', '15-15'][semana % 4] : fase === 'construccion' ? ['4x4', '1km'][Math.floor(semana / 2) % 2] : null;
+      // Cada método con sus repeticiones de siempre; en una semana de descarga, algo menos
+      const descarga = factor < 0.9;
+      if (metodo === '400') {
+        const n = descarga ? 6 : 8;
         titulo = `Series ${n} × 400 m`;
-        bloques.push({ titulo: `${n} × 400 m`, lineas: [`Ritmo ${km(rit.cortas)}`, '90 s de trote suave entre series'] });
-        distancia = n * 0.4 + 4; duracion = 20 + n * 3.5;
-      } else if (fase === 'construccion') {
-        const n = vol(4, 6);
+        bloques.push({ titulo: `${n} × 400 m`, lineas: [`Ritmo ${km(rit.cortas)}, más rápido que tu 5 km`, '60 s de descanso entre series (andando o parado)'] });
+        distancia = n * 0.4 + 4; duracion = 20 + n * 2.6;
+      } else if (metodo === '30-15') {
+        const bl = descarga ? 2 : 3;
+        titulo = `${bl} × 13 de 30/15`;
+        bloques.push({ titulo: `${bl} bloques de 13 × (30 s fuerte / 15 s suave)`, lineas: [`30 s a ${km(rit.cortas)} o algo más rápido`, '15 s de trote muy suave, sin parar', '3 min de trote suave entre bloques'] });
+        distancia = 4 + (bl * 13 * (30 / rit.cortas + 15 / rit.z2)); duracion = 20 + bl * 13 * 0.75 + (bl - 1) * 3;
+      } else if (metodo === 'fartlek') {
+        const n = descarga ? 4 : 6;
+        titulo = `Fartlek ${n} × 3′/1′`;
+        bloques.push({ titulo: `${n} × (3 min fuerte / 1 min suave)`, lineas: [`3 min entre ${km(rit.r5k)} y ${km(rit.r5k * 1.04)} (tu ritmo de 5 a 10 km)`, '1 min de trote suave entre medias'] });
+        bloques.push({ titulo: 'Remate opcional: Tabata', lineas: ['Si vas entero, 8 × (20 s a tope / 10 s parado) en bici, SkiErg o remo', '4 min en total; si las piernas no dan, sáltatelo'] });
+        distancia = 4 + n * (180 / rit.r5k + 60 / rit.z2); duracion = 20 + n * 4 + 5;
+      } else if (metodo === '15-15') {
+        const min = descarga ? 15 : 20;
+        titulo = `${min} min de 15/15`;
+        bloques.push({ titulo: `${min} min de 15 s fuerte / 15 s suave`, lineas: [`15 s rápidos (más que ${km(rit.cortas)}), relajado de brazos`, '15 s de trote muy suave, sin parar'] });
+        distancia = 4 + (min * 60) / ((rit.cortas + rit.z2) / 2); duracion = 20 + min;
+      } else if (metodo === '4x4') {
+        const n = descarga ? 3 : 4;
+        titulo = `${n} × 4 min (4×4 noruego)`;
+        bloques.push({ titulo: `${n} × 4 min fuertes`, lineas: [...pulso9095, `Ritmo orientativo ${km(rit.intervalo)}`, '3 min de trote suave entre series'] });
+        distancia = 4 + n * (240 / rit.intervalo + 180 / rit.z2); duracion = 20 + n * 7;
+      } else if (metodo === '1km') {
+        const n = descarga ? 4 : 5;
         titulo = `Series ${n} × 1 km`;
-        bloques.push({ titulo: `${n} × 1.000 m`, lineas: [`Ritmo ${km(rit.intervalo)}`, '2 min de trote suave entre series'] });
-        distancia = n + 4; duracion = 20 + n * (rit.intervalo / 60 + 2);
+        bloques.push({ titulo: `${n} × 1.000 m`, lineas: [`Ritmo de tu 5 km: ${km(rit.r5k)}`, '90 s de descanso entre series'] });
+        distancia = n + 4; duracion = 20 + n * (rit.r5k / 60 + 1.5);
       } else if (fase === 'taper') {
         titulo = 'Series cortas de chispa';
         bloques.push({ titulo: '4 × 400 m', lineas: [`Ritmo ${km(rit.cortas)} sin forzar`, '2 min de descanso: tienes que acabar con ganas'] });
@@ -237,8 +266,8 @@ export function construirSesion(ctx) {
       const n = fase === 'especifico' ? 3 : 4; // en la fase específica, algo menos de volumen para llegar fresco a los simulacros
       const conGym = {
         A: [['press_banca', `${n} × ${reps[0]}`], ['press_inclinado', `3 × ${reps[1]}`], ['cruces_polea', `3 × ${reps[2]}`], ['press', `3 × ${reps[0]}`], ['elevaciones', '4 × 12-15'], ['fondos', `3 × ${reps[1]}`], ['extension_triceps', `3 × ${reps[2]}`], ['curl_barra', `3 × ${reps[1]}`]],
-        B: [['dominadas', `${n} × ${reps[0]} (lastradas si te salen más)`], ['remo_mancuerna', `${n} × ${reps[1]}`], ['jalon', `3 × ${reps[2]}`], ['face_pull', '3 × 15'], ['curl_martillo', `3 × ${reps[1]}`], ['curl_inclinado', `3 × ${reps[2]}`], ['press_frances', `3 × ${reps[1]}`]],
-        C: [['press_banca', `${n} × ${reps[0]}`], ['dominadas', `${n} × ${reps[0]} (lastradas si te salen más)`], ['press_inclinado', `3 × ${reps[1]}`], ['remo_mancuerna', `3 × ${reps[1]}`], ['curl_martillo', `3 × ${reps[1]}`], ['curl_inclinado', `3 × ${reps[2]}`], ['press_frances', `3 × ${reps[1]}`], ['extension_triceps', `3 × ${reps[2]}`]],
+        B: [['dominadas', `${n} × ${reps[0]} (lastradas si te salen más)`], ['remo_mancuerna', `${n} × ${reps[1]}`], ['jalon', `3 × ${reps[2]}`], ['face_pull', '3 × 15'], ['curl_martillo', `3 × ${reps[1]}`], ['curl_escalera', '2 × 3-4-5-6-7'], ['press_frances', `3 × ${reps[1]}`]],
+        C: [['press_banca', `${n} × ${reps[0]}`], ['dominadas', `${n} × ${reps[0]} (lastradas si te salen más)`], ['press_inclinado', `3 × ${reps[1]}`], ['remo_mancuerna', `3 × ${reps[1]}`], ['curl_martillo', `3 × ${reps[1]}`], ['curl_escalera', '2 × 3-4-5-6-7'], ['press_frances', `3 × ${reps[1]}`], ['extension_triceps', `3 × ${reps[2]}`]],
       }[V];
       const sinMaquinas = {
         A: [['flexiones', '5 × las que puedas (-1)'], ['flexiones_declinadas', '3 × las que puedas (-1)'], ['pike', '4 × 8-12'], ['flexiones_diamante', '3 × las que puedas (-1)'], ['fondos_banco', '3 × 12-20'], ['curl_mochila', '3 × 12-15']],
@@ -268,6 +297,8 @@ export function construirSesion(ctx) {
       notas.push(`Hipertrofia: controla la bajada (2-3 s) y termina cada serie con ${ex.rir} repeticiones en reserva. Descansa 60-90 s (2 min en los primeros ejercicios).`);
       if (sinGym && fase !== 'taper') notas.push('Sin máquinas: para el curl, llena una mochila (libros, botellas de agua) o usa garrafas. Repeticiones lentas, 3 s al bajar.');
       if (ex.tecnicas && fase !== 'taper' && !sinGym) notas.push('Muy exigente: haz bíceps y tríceps en superserie (uno detrás de otro, sin descanso) y un dropset en la última serie del último ejercicio de cada brazo.');
+      // Curl en escalera (lo pidió Sergio el 2-dic): más tiempo bajo tensión con un peso que mueves limpio
+      if (lista.some(([id]) => id === 'curl_escalera')) notas.push('Curl en escalera: 3, 4, 5, 6 y 7 repeticiones con 15 s de descanso entre escalones (sin soltar la barra o las mancuernas si puedes). Descansa 2:30 y repite. Usa un peso con el que harías 10-12 limpias.');
       notas.push('Sube peso o repeticiones cada semana que puedas: es lo que hace crecer el músculo.');
       duracion = fase === 'taper' ? 30 : Math.round((15 + lista.length * 6) * ex.duracion * Math.min(1, factor + 0.1));
       break;

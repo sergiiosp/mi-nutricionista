@@ -43,6 +43,9 @@
   let horaCarreraExtra = $state(previa.masCarrera?.hora || previa.hora || '10:00');
   const alternarCarrera = (n) => (masCarrera = masCarrera.includes(n) ? masCarrera.filter((x) => x !== n) : [...masCarrera, n]);
   const alternarNatacion = (n) => (natacion = natacion.includes(n) ? natacion.filter((x) => x !== n) : [...natacion, n]);
+  let torso = $state([...(previa.torso?.dias || [])]);
+  let horaTorso = $state(previa.torso?.hora || '18:00');
+  const alternarTorso = (n) => (torso = torso.includes(n) ? torso.filter((x) => x !== n) : [...torso, n]);
   let enfoque = $state(previa.enfoque || 'equilibrado');
   let exigencia = $state(previa.exigencia || 'muy');
   let error = $state('');
@@ -70,6 +73,7 @@
       horaCarrera,
       categoria, nivel, dias, hora, material, lesiones, enfoque, exigencia,
       natacion: natacion.length ? { dias: natacion, hora: horaNatacion } : null,
+      torso: torso.length ? { dias: torso, hora: horaTorso } : null,
       espalda,
       masCarrera: masCarrera.length ? { dias: masCarrera, hora: horaCarreraExtra } : null,
       marcas: { ...(previa.marcas || {}), t5k: marca(t5k, 900, 3600), ski1000: marca(ski, 150, 480), row1000: marca(row, 150, 480) },
@@ -160,6 +164,12 @@
     {/each}
   </fieldset>
   {#if natacion.length}<label class="campo"><span>Hora de la natación</span><input type="time" bind:value={horaNatacion} step="900" /></label>{/if}
+  <fieldset class="dias-sel"><legend>Torso y brazos aparte (opcional; con dos días: espalda y bíceps el primero, pecho, hombro y tríceps el segundo)</legend>
+    {#each DIAS as [n, l] (n)}
+      <label class="dia-check"><input type="checkbox" checked={torso.includes(n)} onchange={() => alternarTorso(n)} /><span>{l}</span></label>
+    {/each}
+  </fieldset>
+  {#if torso.length}<label class="campo"><span>Hora del torso</span><input type="time" bind:value={horaTorso} step="900" /></label>{/if}
   {#if enfoque === 'equilibrado' && dias.length < 6}<p class="pie-nota">Con 6 días tienes 2 sesiones de torso y brazos; con {dias.length}, {dias.length >= 3 ? 'una de torso completo' : 'ninguna'}.</p>{/if}
 
   <h2 class="seccion"><Emoji e="🏋️" tam={24} /> Material de tu gimnasio</h2>

@@ -21,7 +21,7 @@ for (const s of torsos(semana)) console.log(`· ${s.titulo}: ${s.ejercicios.map(
 ok(p6.semanas.filter((w) => w.fase !== 'taper' && torsos(w).length).every((w) => cuenta(torsos(w), 'biceps') >= 3 && cuenta(torsos(w), 'triceps') >= 3), 'Con 6 días: 3 ejercicios de bíceps y 3 de tríceps a la semana');
 const B = torsos(semana).find((s) => s.titulo.includes('B:'));
 const ids = B.ejercicios.map((x) => x.id);
-ok(ids.indexOf('curl_martillo') >= 0 && ids.indexOf('curl_martillo') < ids.indexOf('curl_inclinado'), 'Torso B: curl martillo y luego curl inclinado');
+ok(ids.indexOf('curl_martillo') >= 0 && ids.indexOf('curl_martillo') < ids.indexOf('curl_escalera'), 'Torso B: curl martillo y luego el curl en escalera (2 × 3-4-5-6-7)');
 ok(ids.includes('press_frances'), 'Torso B: press francés');
 const A = torsos(semana).find((s) => s.titulo.includes('A:'));
 ok(A.ejercicios.some((x) => x.id === 'extension_triceps') && A.ejercicios.some((x) => x.id === 'fondos'), 'Torso A: fondos y extensión de tríceps en polea');

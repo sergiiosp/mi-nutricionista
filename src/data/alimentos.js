@@ -116,6 +116,8 @@ export const ALIMENTOS = {
   // ── Otros / despensa ─────────────────────────────────────────────────────
   miel: { nombre: 'Miel de flores', kcal: 320, p: 0.4, c: 80, g: 0, f: 0, grupo: 'otros', dieta: 'vegetal', al: [], mercadona: '15430', despensa: true },
   cacao: { nombre: 'Cacao puro en polvo', kcal: 360, p: 21, c: 14, g: 14, f: 30, grupo: 'otros', dieta: 'vegetal', al: [], mercadona: '22580', despensa: true },
+  // Una onza (10 g) en la tortita de avena al microondas (Sergio, 27-nov). Puede contener trazas de frutos de cáscara
+  chocolate_negro: { nombre: 'Chocolate negro 85 % cacao', kcal: 590, p: 11, c: 21, g: 46, f: 13, grupo: 'otros', dieta: 'vegetal', al: ['soja'], mercadona: '60722', despensa: true, unidad: { n: 'onza', pl: 'onzas', g: 10 }, redondeo: 'unidad' },
   confitura: { nombre: 'Confitura de fresa 0% azúcares añadidos', kcal: 155, p: 0.5, c: 37, g: 0.2, f: 1, grupo: 'otros', dieta: 'vegetal', al: [], mercadona: '15093', despensa: true },
   salsa_soja: { nombre: 'Salsa de soja', kcal: 60, p: 7, c: 6, g: 0, f: 0, grupo: 'otros', dieta: 'vegetal', al: ['soja', 'gluten'], mercadona: '17360', medida: 'ml', despensa: true },
   caldo_pollo: { nombre: 'Caldo de pollo', kcal: 5, p: 0.6, c: 0.3, g: 0.2, f: 0, grupo: 'otros', dieta: 'carne', al: [], mercadona: '7313', medida: 'ml' },

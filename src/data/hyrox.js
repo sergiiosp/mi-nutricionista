@@ -139,6 +139,7 @@ export const EJERCICIOS = {
   press_frances: { grupo: 'triceps', nombre: 'Press francés con barra Z', emoji: '💪', tecnica: 'Tumbado, baja la barra hacia la frente doblando solo los codos.' },
   curl_barra: { grupo: 'biceps', nombre: 'Curl de bíceps con barra', emoji: '💪', tecnica: 'Codos quietos a los lados; sube sin balancear el tronco y baja en 2-3 s.' },
   curl_inclinado: { grupo: 'biceps', nombre: 'Curl inclinado con mancuernas', emoji: '💪', tecnica: 'En banco inclinado, brazos colgando por detrás del cuerpo; estiramiento completo abajo.' },
+  curl_escalera: { grupo: 'biceps', nombre: 'Curl en escalera', emoji: '💪', tecnica: 'Barra o mancuernas: 3 repeticiones, 15 s de pausa, 4, pausa, 5, 6 y 7. Eso es una ronda (25 repeticiones). Codos quietos y bajada en 2 s.' },
   curl_martillo: { grupo: 'biceps', nombre: 'Curl martillo', emoji: '💪', tecnica: 'Agarre neutro (palmas mirándose), sube alternando sin balanceo.' },
   remo_mancuerna: { grupo: 'espalda', nombre: 'Remo con mancuerna a una mano', emoji: '🚣', tecnica: 'Apoyado en un banco, lleva la mancuerna hacia la cadera con la espalda plana.' },
   jalon: { grupo: 'espalda', nombre: 'Jalón al pecho', emoji: '🧗', tecnica: 'Pecho alto, lleva la barra a la parte alta del pecho juntando escápulas.' },

@@ -418,9 +418,9 @@ export const RECETAS = [
   {
     id: 'tortitas-avena-claras',
     emoji: '🥞',
-    nombre: 'Tortitas (pancakes) de avena y claras',
+    nombre: 'Tortita de avena y claras al microondas con chocolate',
     tipos: ['desayuno'],
-    tiempo: 15,
+    tiempo: 8,
     ingredientes: [
       { a: 'avena', g: 50, rol: 'C' },
       { a: 'claras', g: 150, rol: 'P' },
@@ -428,11 +428,14 @@ export const RECETAS = [
       { a: 'platano', g: 60 },
       { a: 'crema_cacahuete', g: 10, rol: 'G' },
       { a: 'confitura', g: 15 },
+      { a: 'chocolate_negro', g: 10 },
     ],
     especias: ['canela'],
+    // Al microondas, como la hizo Sergio el 27-nov («espectacular»): 1:30 a 800 W con una onza de chocolate dentro
     pasos: [
       'Tritura la avena, las claras, el huevo y medio plátano hasta tener una masa lisa.',
-      'En una sartén antiadherente apenas engrasada, vierte cucharones de masa y dales la vuelta cuando salgan burbujas (1-2 min por lado).',
+      'Viértela en un bol grande apto para microondas y hunde la onza de chocolate negro en el centro.',
+      'Microondas 1 min 30 s a 800 W, hasta que cuaje (si el centro sigue líquido, 15 s más).',
       'Sirve con la crema de cacahuete, la confitura y el resto del plátano.',
     ],
   },

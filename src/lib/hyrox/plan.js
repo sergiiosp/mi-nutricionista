@@ -198,6 +198,19 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       const id = `s${w}-nat${d}`;
       semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.natacion.hora || '18:00', ...construirSesion({ tipo: 'natacion', fase, p, factor, semana: w, config, perfil, rit }) });
     }
+    // Torso y brazos por la tarde (Configurar): más músculo sin quitar nada del plan. Sergio lo eligió el 2-dic en
+    // lugar de la natación. Con dos días, el primero es de espalda y bíceps (el lunes, tras pierna y empuje) y el
+    // segundo de pecho, hombro y tríceps (el viernes, tras cadera y tirón); con uno solo, torso completo
+    const diasTorso = [...new Set(config.torso?.dias || [])].sort((a, b) => ordenSemana(a) - ordenSemana(b));
+    diasTorso.forEach((d, i) => {
+      const fecha = sumarDias(lunes, ordenSemana(d));
+      if (carrera && fecha >= sumarDias(carrera, -3)) return;
+      const id = `s${w}-tor${d}`;
+      const variante = diasTorso.length === 1 ? 'C' : i % 2 === 0 ? 'B' : 'A';
+      const contenido = construirSesion({ tipo: 'torso', fase, p, factor: factor * (FACTOR_EXIGENCIA[config.exigencia] || 1), semana: w, config, perfil, rit, variante,
+        sinGym: id in sinGym ? !!sinGym[id] : diasSinGym.has(movida(id) || fecha) });
+      semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.torso.hora || '18:00', ...contenido, rpe: deload ? Math.max(2, contenido.rpe - 1) : contenido.rpe });
+    });
     // Más carrera (Configurar): un rodaje suave más esos días. Sergio lo quiso en su día libre por la mañana (el
     // jueves) y no por la tarde de las series. Nada en la puesta a punto ni desde 3 días antes de una carrera HYROX
     for (const d of config.masCarrera?.dias || []) {

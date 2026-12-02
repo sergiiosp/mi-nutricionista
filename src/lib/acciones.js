@@ -582,6 +582,19 @@ export function jueves2026() {
   });
 }
 
+// Sin natación (no la hacía) y, en su lugar, torso y brazos esos días por la tarde: Sergio quiere más músculo y ve
+// poca fuerza (buzón del 2-dic). Lunes: espalda y bíceps (con el curl en escalera); viernes: pecho, hombro y tríceps.
+// Una sola vez y solo si la natación seguía como se puso el 15-nov
+export function fuerza2026() {
+  const e = get(estado);
+  if (!e.hyrox?.config || e.migraciones?.fuerza2026) return;
+  actualizar((x) => {
+    const n = x.hyrox.config.natacion;
+    if (n && n.dias?.join() === '1,5') x.hyrox.config = { ...x.hyrox.config, natacion: null, torso: { dias: [1, 5], hora: n.hora || '18:00' } };
+    x.migraciones = { ...x.migraciones, fuerza2026: true };
+  });
+}
+
 // Natación suave lunes y viernes por la tarde (18:00) y más espalda en los días de fuerza: lo que eligió Sergio el
 // 15-nov para «fibrar y ensanchar la espalda». Una sola vez; después se cambia en Tu HYROX → Configurar
 export function natacion2026() {
