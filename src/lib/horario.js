@@ -22,9 +22,10 @@ export const REPARTOS = {
   5: [
     { id: 'desayuno', nombre: 'Desayuno', tipo: 'desayuno', pct: 0.2 },
     { id: 'media', nombre: 'Media mañana', tipo: 'snack', pct: 0.1 },
-    { id: 'comida', nombre: 'Comida', tipo: 'comida', pct: 0.34 },
+    // Comida y cena más parecidas (Sergio, 2-dic: la comida pasaba de 900 kcal y la cena se quedaba en 300)
+    { id: 'comida', nombre: 'Comida', tipo: 'comida', pct: 0.32 },
     { id: 'merienda', nombre: 'Merienda', tipo: 'snack', pct: 0.12 },
-    { id: 'cena', nombre: 'Cena', tipo: 'cena', pct: 0.18 },
+    { id: 'cena', nombre: 'Cena', tipo: 'cena', pct: 0.2 },
     RECENA,
   ],
 };
@@ -74,12 +75,13 @@ export function horarioDia(perfil, entreno, sesionDia = null, { sinRecena = fals
     cena.pct += r.pct;
     base = base.filter((f) => f !== r);
   }
-  // Con hambre a media tarde (Tu perfil), merienda más contundente: un 4 % del día pasa de la cena a la merienda
+  // Con hambre a media tarde (Tu perfil), merienda más contundente: un 4 % del día pasa de la comida a la merienda
+  // (antes salía de la cena, que se quedaba en un 15 % del día con 80 g de pollo)
   const merienda = base.find((f) => f.id === 'merienda');
-  const cenaBase = base.find((f) => f.id === 'cena');
-  if (perfil.hambreTarde && merienda && cenaBase) {
-    merienda.pct += 0.04; cenaBase.pct -= 0.04;
-    for (const k of ['p', 'c', 'g']) { merienda.pctM[k] += 0.04; cenaBase.pctM[k] -= 0.04; }
+  const comidaBase = base.find((f) => f.id === 'comida');
+  if (perfil.hambreTarde && merienda && comidaBase) {
+    merienda.pct += 0.04; comidaBase.pct -= 0.04;
+    for (const k of ['p', 'c', 'g']) { merienda.pctM[k] += 0.04; comidaBase.pctM[k] -= 0.04; }
   }
   const consejos = [];
 

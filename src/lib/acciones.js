@@ -582,6 +582,17 @@ export function jueves2026() {
   });
 }
 
+// Comida (Sergio, 2-dic): 5 tomas, con un tentempié post-entreno a media mañana (entrena a las 10:00 y no comía
+// hasta las 14:00) y una cena de verdad, y déficit suave (−15 %) porque ahora prioriza ganar músculo. Una sola vez
+export function comida2026() {
+  const e = get(estado);
+  if (!e.perfil || e.migraciones?.comida2026) return;
+  actualizar((x) => {
+    x.perfil = { ...x.perfil, comidas: x.perfil.comidas === 4 ? 5 : x.perfil.comidas, ritmo: x.perfil.objetivo === 'perder' && x.perfil.ritmo === 'moderado' ? 'suave' : x.perfil.ritmo };
+    x.migraciones = { ...x.migraciones, comida2026: true };
+  });
+}
+
 // Semana mejor repartida (Sergio, 2-dic: «¿tiene sentido fuerza A y torso B el mismo día y luego nada?»): el torso
 // pasa al martes y al jueves por la tarde, la fuerza de la mañana queda solo de pierna (sin «Más espalda», que
 // duplicaba remo y jalón) y su medio maratón (2:00, 25-oct) ancla la zona 2 y el umbral. Una sola vez

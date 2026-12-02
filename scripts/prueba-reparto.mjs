@@ -71,6 +71,31 @@ const vie = plan.sesiones.filter((s) => s.fecha === '2027-01-01');
 const sab = plan.sesiones.filter((s) => s.fecha === '2027-01-02');
 ok(vie.every((s) => s.tipo !== 'fuerza' || /ligera/.test(s.titulo)) && sab.every((s) => s.tipo === 'rodaje' && s.duracion <= 45), `Tras el 10 km: ${[...vie, ...sab].map((s) => `${s.titulo} (${s.duracion}′)`).join(' · ')}`);
 
+// Comida: 5 tomas con post-entreno, cena de verdad y déficit del −15 % (una sola vez)
+const { comida2026, crearPlan } = await import('../src/lib/acciones.js');
+const { calcularObjetivos, macrosComida } = await import('../src/lib/nutricion.js');
+const { fijarPerfilRecetas } = await import('../src/lib/sustituciones.js');
+actualizar((x) => { x.perfil = { ...x.perfil, comidas: 4, ritmo: 'moderado', hambreTarde: true, proteinaKg: 1.9, recena: true, despertar: '07:00', dormir: '23:30' }; });
+const kcalAntes = calcularObjetivos(get(estado).perfil).kcal;
+comida2026();
+const pf = get(estado).perfil;
+ok(pf.comidas === 5 && pf.ritmo === 'suave', '5 tomas y déficit suave (−15 %)');
+const kcalAhora = calcularObjetivos(pf).kcal;
+ok(kcalAhora > kcalAntes && kcalAhora - kcalAntes < 250, `Algo más de comida al día: ${kcalAntes} → ${kcalAhora} kcal`);
+actualizar((x) => { x.perfil.comidas = 4; });
+comida2026();
+ok(get(estado).perfil.comidas === 4, 'Una sola vez: si vuelve a 4 comidas en Tu perfil, se respeta');
+actualizar((x) => { x.perfil.comidas = 5; });
+fijarPerfilRecetas(get(estado).perfil);
+crearPlan('2026-12-02');
+const menu = get(estado).plan.dias.slice(0, 7);
+const lunesMenu = menu.find((d) => d.fecha === '2026-12-07') || menu[0];
+const media = menu.filter((d) => planDe(get(estado)).porFecha[d.fecha]?.some((s) => s.hora === '10:00')).map((d) => d.comidas.find((c) => c.franja === 'media'));
+ok(media.length && media.every((c) => c && c.hora >= '10:45' && c.hora <= '11:45'), `Post-entreno a media mañana los días de entreno a las 10:00 (${media.map((c) => c?.hora).join(', ')})`);
+const reparto = menu.map((d) => { const k = (f) => macrosComida(d.comidas.find((c) => c.franja === f)?.ingredientes || []); const tot = d.comidas.reduce((a, c) => a + macrosComida(c.ingredientes).kcal, 0); return { comida: k('comida').kcal / tot, cena: k('cena').kcal / tot, pCena: k('cena').p }; });
+ok(reparto.every((r) => r.comida <= 0.36 && r.cena >= 0.15), `La comida ya no se come el día: comida ${reparto.map((r) => Math.round(r.comida * 100)).join('/')} %, cena ${reparto.map((r) => Math.round(r.cena * 100)).join('/')} %`);
+ok(reparto.every((r) => r.pCena >= 22), `Cena con proteína de verdad: ${reparto.map((r) => Math.round(r.pCena)).join(', ')} g (antes 17-23)`);
+
 console.log(fallos ? `\n${fallos} fallos` : '\nTodo bien');
 globalThis.Date = REAL;
 process.exit(fallos ? 1 : 0);
