@@ -596,13 +596,16 @@ export function fruta2026() {
 
 // CrossFit (Sergio, 13-dic): se apunta a un box 3 días y ahora el CrossFit manda sobre la HYROX. Sus clases
 // sustituyen la fuerza y las estaciones; se quedan la carrera (series, rodaje y largo) y el torso. Hasta que diga sus
-// días, lunes, miércoles y viernes a su hora de entreno (se cambia en Configurar). Una sola vez
+// días, lunes, miércoles y viernes a las 18:00: las quiere por la tarde para dormir más (se cambia en Configurar).
+// Una sola vez
 export function crossfit2026() {
   const e = get(estado);
   if (!e.hyrox?.config || e.migraciones?.crossfit2026) return;
   actualizar((x) => {
     const c = x.hyrox.config;
-    if (!c.crossfit) x.hyrox.config = { ...c, crossfit: { dias: [1, 3, 5], hora: c.hora || '10:00', desde: '2026-12-14' } };
+    if (!c.crossfit) x.hyrox.config = { ...c, crossfit: { dias: [1, 3, 5], hora: '18:00', desde: '2026-12-14' } };
+    // Por la tarde para dormir más: se levanta a las 8:00 (antes a las 7:00)
+    if (!x.perfil.despertar || x.perfil.despertar < '08:00') x.perfil = { ...x.perfil, despertar: '08:00' };
     x.migraciones = { ...x.migraciones, crossfit2026: true };
   });
 }

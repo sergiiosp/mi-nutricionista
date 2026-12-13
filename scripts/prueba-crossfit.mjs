@@ -22,11 +22,11 @@ actualizar((e) => { e.perfil = perfil; e.hyrox = { config, registros: {}, movida
 
 // CrossFit
 crossfit2026();
-ok(get(estado).hyrox.config.crossfit?.dias.join() === '1,3,5' && get(estado).hyrox.config.crossfit.hora === '10:00', 'CrossFit lunes, miércoles y viernes a las 10:00 (se cambia en Configurar)');
+ok(get(estado).hyrox.config.crossfit?.dias.join() === '1,3,5' && get(estado).hyrox.config.crossfit.hora === '18:00' && get(estado).perfil.despertar === '08:00', 'CrossFit lunes, miércoles y viernes a las 18:00 y a levantarse a las 8:00 (se cambia en Configurar y en Tu perfil)');
 actualizar((x) => { x.hyrox.config.crossfit = { dias: [2, 4, 6], hora: '19:00' }; });
 crossfit2026();
 ok(get(estado).hyrox.config.crossfit.dias.join() === '2,4,6', 'Una sola vez: sus días de verdad, cuando los ponga, se respetan');
-actualizar((x) => { x.hyrox.config.crossfit = { dias: [1, 3, 5], hora: '10:00', desde: '2026-12-14' }; });
+actualizar((x) => { x.hyrox.config.crossfit = { dias: [1, 3, 5], hora: '18:00', desde: '2026-12-14' }; });
 const plan = planDe(get(estado));
 const pasada = plan.semanas.find((x) => x.lunes === '2026-12-07');
 ok(!pasada.sesiones.some((s) => s.tipo === 'crossfit') && pasada.sesiones.some((s) => s.tipo === 'fuerza') && get(estado).hyrox.config.crossfit.desde === '2026-12-14', 'La semana del 7-dic, ya pasada, se queda como era: el CrossFit empieza el lunes 14');
@@ -34,7 +34,7 @@ const futuras = plan.semanas.filter((w) => w.lunes >= '2026-12-14');
 ok(!futuras.some((w) => w.sesiones.some((s) => ['fuerza', 'estaciones', 'compromised', 'simulacro'].includes(s.tipo))), 'Sin fuerza, estaciones, compromised ni simulacro: los cubre el box');
 const w = futuras[0];
 const tipos = (f) => w.sesiones.filter((s) => s.fecha === f).map((s) => `${s.hora} ${s.tipo}`).join(' + ');
-ok(tipos('2026-12-14') === '10:00 crossfit' && tipos('2026-12-16') === '10:00 crossfit' && tipos('2026-12-18') === '10:00 crossfit', 'Lunes, miércoles y viernes: CrossFit');
+ok(tipos('2026-12-14') === '18:00 crossfit' && tipos('2026-12-16') === '18:00 crossfit' && tipos('2026-12-18') === '18:00 crossfit', 'Lunes, miércoles y viernes: CrossFit por la tarde');
 ok(tipos('2026-12-15') === '10:00 series + 18:00 torso' && tipos('2026-12-17') === '10:00 rodaje + 18:00 torso' && tipos('2026-12-19') === '10:00 largo', 'Se quedan las series, el rodaje, el largo y el torso');
 ok(futuras.filter((x) => x.lunes !== '2026-12-28').every((x) => x.sesiones.some((s) => s.tipo === 'largo')), 'Todas las semanas con su largo (el simulacro pasa a largo; la del 10 km, rodaje suave tras la carrera)');
 const desc = futuras.find((x) => x.deload);
