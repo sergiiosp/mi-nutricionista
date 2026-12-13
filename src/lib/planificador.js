@@ -108,12 +108,14 @@ let DESPENSA = new Set();
 export function fijarDespensa(ids) { DESPENSA = new Set(ids || []); }
 
 function puntuar(receta, ctx) {
-  const { franja, usos, proteinasDia, perfil, aleatorio, enUso, errorAjuste, prefs, favoritas, estilos, carga, carrera } = ctx;
+  const { franja, usos, proteinasDia, perfil, aleatorio, enUso, errorAjuste, prefs, favoritas, estilos, carga, carrera, platanosDia = 0 } = ctx;
   let s = aleatorio() * 3;
   const n = usos[receta.id] || 0;
   s -= n * (franja.tipo === 'desayuno' || franja.tipo === 'snack' ? 1.2 : 3.5);
   if (receta.prefiere && receta.prefiere !== franja.tipo) s -= 1.2;
   if (favoritas?.has(receta.id)) s += 4; // tus favoritas salen a menudo (sin repetirse cada día)
+  // Un plátano al día como mucho: el resto de la fruta, variada (en la carga y el día de carrera sí vale más)
+  if (platanosDia >= 1 && !carga && !carrera && receta.ingredientes.some((i) => i.a === 'platano')) s -= 6;
   const prot = proteinaPrincipal(receta);
   if (prot && proteinasDia.includes(prot)) s -= 2.5;
   if (['comida', 'cena'].includes(franja.tipo)) {
@@ -269,6 +271,7 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
     const { entreno, horario, objDia, viaje } = contextoDia(perfil, objetivos, fecha, proveedor, viajes);
     const balance = balanceDia(objDia, horario.franjas);
     const proteinasDia = [];
+    let platanosDia = 0;
     const comidas = [];
     for (const [idx, franja] of horario.franjas.entries()) {
       const obj = balance.objetivo(idx);
@@ -280,7 +283,7 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
         const lista = candidatas(perfil, franja, { favoritas, viaje, especial: diaEspecial(objDia) });
         if (lista.length) {
           const errorAjuste = (r) => comidaEscalada(r, franja, objDia, obj).error;
-          const ctx = { franja, usos, proteinasDia, perfil, aleatorio, costeRelativo, enUso, errorAjuste, prefs, favoritas: new Set(favoritas), estilos, carga: !!objDia.carga, carrera: !!objDia.carrera };
+          const ctx = { franja, usos, proteinasDia, perfil, aleatorio, costeRelativo, enUso, errorAjuste, prefs, favoritas: new Set(favoritas), estilos, carga: !!objDia.carga, carrera: !!objDia.carrera, platanosDia };
           receta = lista.map((r) => [r, puntuar(r, ctx)]).sort((a, b) => b[1] - a[1])[0][0];
         }
       }
@@ -292,6 +295,7 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
       for (const i of receta.ingredientes) enUso.add(i.a);
       const comida = structuredClone(comidaEscalada(receta, franja, objDia, obj).comida);
       balance.anotar(idx, comida.ingredientes);
+      if (comida.ingredientes.some((i) => i.a === 'platano')) platanosDia++;
       comidas.push(comida);
     }
     resultado.push({ fecha, entreno, sesion: horario.entreno, consejos: horario.consejos, objetivo: objDia, comidas, ...(viaje ? { viaje: { comida: viaje.comida || [] } } : {}), ...(diaEspecial(objDia) ? { reglasCarrera: REGLAS_CARRERA } : {}) });

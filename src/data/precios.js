@@ -1,5 +1,5 @@
 // Generado por scripts/actualizar-precios.mjs — no editar a mano.
-export const PRECIOS_INFO = {"almacen":"mad1","actualizado":"2026-12-07T16:28:55.548Z"};
+export const PRECIOS_INFO = {"almacen":"mad1","actualizado":"2026-12-13T07:49:12.749Z"};
 export const PRECIOS = {
  "2622": {
   "nombre": "Burger de pollo",
@@ -4392,6 +4392,21 @@ export const PRECIOS = {
   "aproximado": true,
   "imagen": "https://prod-mercadona.imgix.net/images/615d20256ead57df770ff124bf0c6456.jpg?fit=crop&h=300&w=300",
   "url": "https://tienda.mercadona.es/product/69310/pimiento-rojo-pieza",
+  "categoria": "Fruta y verdura",
+  "subcategoria": "Verdura",
+  "disponible": true
+ },
+ "69320": {
+  "nombre": "Pimiento verde freír",
+  "formato": "Pieza · 0.1 kg",
+  "precio": 0.25,
+  "precioRef": 2.5,
+  "unidadRef": "kg",
+  "contenido": 100,
+  "unidadContenido": "g",
+  "aproximado": true,
+  "imagen": "https://prod-mercadona.imgix.net/images/ace6cddb107859b9d019cdd773ffda00.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/69320/pimiento-verde-freir-pieza",
   "categoria": "Fruta y verdura",
   "subcategoria": "Verdura",
   "disponible": true

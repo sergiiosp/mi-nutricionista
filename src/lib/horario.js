@@ -56,7 +56,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
  */
 /** @param sesionDia opcional { hora, duracion } de la sesión concreta del día (plan HYROX) */
 // Pre y post según el tipo de sesión (multiplicadores sobre el reparto de cada comida)
-export const CLASE_SESION = { series: 'intensa', umbral: 'intensa', largo: 'intensa', simulacro: 'intensa', compromised: 'intensa', estaciones: 'intensa', carrera: 'intensa', popular: 'intensa', activacion: 'intensa', fuerza: 'fuerza', torso: 'fuerza', rodaje: 'suave' };
+export const CLASE_SESION = { series: 'intensa', umbral: 'intensa', largo: 'intensa', simulacro: 'intensa', compromised: 'intensa', estaciones: 'intensa', crossfit: 'intensa', carrera: 'intensa', popular: 'intensa', activacion: 'intensa', fuerza: 'fuerza', torso: 'fuerza', rodaje: 'suave' };
 const AJUSTE_SESION = {
   intensa: { pre: { c: 1.5, g: 0.5 }, post: { c: 1.4, p: 1.1 }, resto: { c: 0.85 } },
   fuerza: { pre: { c: 1.25, g: 0.7, p: 1.05 }, post: { p: 1.3, c: 1.2 }, resto: { c: 0.9 } },

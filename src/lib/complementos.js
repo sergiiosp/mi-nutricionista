@@ -4,10 +4,11 @@
 import { alimento, alimentoPermitido, escalarReceta, macrosComida, macrosDe, cantidadTexto } from './nutricion.js';
 
 // Por tipo de comida, en orden de preferencia
+// (el plátano, al final: Sergio pidió el 11-dic menos plátano y más mandarina, naranja, manzana o pera)
 const HIDRATOS = {
-  desayuno: ['platano', 'kiwi', 'pan_integral', 'tortitas_maiz'],
-  snack: ['platano', 'tortitas_maiz', 'mandarina', 'tortitas_arroz'],
-  comida: ['pan_integral', 'tortitas_maiz', 'platano', 'mandarina'],
+  desayuno: ['kiwi', 'mandarina', 'pan_integral', 'tortitas_maiz', 'platano'],
+  snack: ['mandarina', 'tortitas_maiz', 'kiwi', 'platano', 'tortitas_arroz'],
+  comida: ['pan_integral', 'tortitas_maiz', 'mandarina', 'platano'],
   cena: ['tortitas_maiz', 'pan_integral', 'kiwi', 'mandarina'],
 };
 const PROTEINA = {

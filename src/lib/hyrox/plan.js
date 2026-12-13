@@ -53,6 +53,8 @@ const FACTOR_EXIGENCIA = { normal: 1, exigente: 1.1, muy: 1.2 };
 const porFechaYHora = (a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || '');
 const KM_RUN = ['rodaje', 'series', 'umbral', 'largo', 'compromised', 'simulacro', 'popular'];
 const kmCarrera = (l) => l.filter((s) => KM_RUN.includes(s.tipo)).reduce((a, s) => a + (s.distancia || 0), 0);
+// El CrossFit cuenta desde la semana en que empieza (config.crossfit.desde): las de antes se quedan como eran
+const conCrossfit = (config, lunes) => !!config.crossfit?.dias?.length && (!config.crossfit.desde || lunes >= config.crossfit.desde);
 const RUN_FUERTE = ['series', 'umbral', 'largo', 'compromised', 'simulacro', 'estaciones'];
 
 const ordenSemana = (d) => (d + 6) % 7; // lunes = 0 … domingo = 6
@@ -152,6 +154,9 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
         // Simulacro una semana sí y otra no (y nunca en descarga); la otra, rodaje largo
         if (idx >= 0 && (deload || ((w - inicioFase('especifico')) % 2 === 1 && w !== simCompletoSemana))) tipos[idx] = dias.length >= 4 ? 'largo' : 'compromised';
       }
+      // CrossFit (Configurar): sus clases sustituyen la fuerza, las estaciones y el compromised; el simulacro pasa a
+      // ser un rodaje largo. La carrera (series, rodaje y largo) y el torso se quedan
+      if (conCrossfit(config, lunes)) tipos = tipos.map((t) => (['fuerza', 'estaciones', 'compromised'].includes(t) ? null : t === 'simulacro' ? 'largo' : t));
       // Sin carrera HYROX (un bloque para bajar grasa o para una carrera de calle) y con 5 días o menos: la sesión
       // de estaciones va una semana sí y otra no, y en la otra, un rodaje suave (más carrera sin añadir días)
       if (!carrera && config.enfoque === 'hyrox' && dias.length <= 5 && w % 2 === 1) {
@@ -203,6 +208,15 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       if (carrera && fecha >= sumarDias(carrera, -3)) continue;
       const id = `s${w}-nat${d}`;
       semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.natacion.hora || '18:00', ...construirSesion({ tipo: 'natacion', fase, p, factor, semana: w, config, perfil, rit }) });
+    }
+    // Clases de CrossFit (Configurar): una sesión del box esos días, a su hora; nada desde 3 días antes de una carrera
+    // HYROX. Se mueven de día como las demás
+    for (const d of conCrossfit(config, lunes) ? config.crossfit.dias : []) {
+      const fecha = sumarDias(lunes, ordenSemana(d));
+      if (fase === 'taper' && carrera && fecha >= sumarDias(carrera, -3)) continue;
+      if (carrera && fecha >= carrera) continue;
+      const id = `s${w}-cf${d}`;
+      semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.crossfit.hora || config.hora || '10:00', ...construirSesion({ tipo: 'crossfit', fase, p, factor, semana: w, config, perfil, rit }), rpe: deload ? 7 : 8 });
     }
     // Torso y brazos por la tarde (Configurar): más músculo. Sergio lo eligió el 2-dic en lugar de la natación y el
     // mismo día pidió repartirlo mejor: martes (tras las series) y jueves (tras el rodaje), con la fuerza de la
@@ -477,6 +491,7 @@ function aplicarAgenda(semanas, agenda, { config, perfil, rit, cargasExtra }) {
       for (const w of semanas) {
         w.sesiones = w.sesiones.map((s) => {
           const d = -antes(s);
+          if (d === 1 && s.tipo === 'crossfit') return { ...s, titulo: 'CrossFit suave', rpe: 6, notas: [`Ayer corriste tu ${nombreEv}: escala pesos al 60-70 % y el WOD sin ir a tope.`, ...(s.notas || [])] };
           if (d === 1 && s.ejercicios?.length && s.tipo === 'fuerza') return ligera(s, `Ayer corriste tu ${nombreEv}: una serie menos, un 70 % del peso y nada de saltos.`, true);
           if ((d === 1 || d === 2) && RUN_FUERTE.includes(s.tipo)) {
             return rodajeSuave(s, {

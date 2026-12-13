@@ -44,6 +44,9 @@
   let horaCarreraExtra = $state(previa.masCarrera?.hora || previa.hora || '10:00');
   const alternarCarrera = (n) => (masCarrera = masCarrera.includes(n) ? masCarrera.filter((x) => x !== n) : [...masCarrera, n]);
   const alternarNatacion = (n) => (natacion = natacion.includes(n) ? natacion.filter((x) => x !== n) : [...natacion, n]);
+  let crossfit = $state([...(previa.crossfit?.dias || [])]);
+  let horaCrossfit = $state(previa.crossfit?.hora || previa.hora || '10:00');
+  const alternarCrossfit = (n) => (crossfit = crossfit.includes(n) ? crossfit.filter((x) => x !== n) : [...crossfit, n]);
   let torso = $state([...(previa.torso?.dias || [])]);
   let horaTorso = $state(previa.torso?.hora || '18:00');
   const alternarTorso = (n) => (torso = torso.includes(n) ? torso.filter((x) => x !== n) : [...torso, n]);
@@ -75,6 +78,7 @@
       categoria, nivel, dias, hora, material, lesiones, enfoque, exigencia,
       natacion: natacion.length ? { dias: natacion, hora: horaNatacion } : null,
       torso: torso.length ? { dias: torso, hora: horaTorso } : null,
+      crossfit: crossfit.length ? { desde: previa.crossfit?.desde || hoyISO(), dias: crossfit, hora: horaCrossfit } : null,
       espalda,
       masCarrera: masCarrera.length ? { dias: masCarrera, hora: horaCarreraExtra } : null,
       marcas: { ...(previa.marcas || {}), t5k: marca(t5k, 900, 3600), ski1000: marca(ski, 150, 480), row1000: marca(row, 150, 480), tMedia: marca(media, 3600, 14400) },
@@ -166,6 +170,12 @@
     {/each}
   </fieldset>
   {#if natacion.length}<label class="campo"><span>Hora de la natación</span><input type="time" bind:value={horaNatacion} step="900" /></label>{/if}
+  <fieldset class="dias-sel"><legend>CrossFit: tus clases en el box (sustituyen la fuerza y las estaciones)</legend>
+    {#each DIAS as [n, l] (n)}
+      <label class="dia-check"><input type="checkbox" checked={crossfit.includes(n)} onchange={() => alternarCrossfit(n)} /><span>{l}</span></label>
+    {/each}
+  </fieldset>
+  {#if crossfit.length}<label class="campo"><span>Hora de la clase</span><input type="time" bind:value={horaCrossfit} step="900" /></label>{/if}
   <fieldset class="dias-sel"><legend>Torso y brazos aparte (opcional; con dos días: espalda y bíceps el primero, pecho, hombro y tríceps el segundo)</legend>
     {#each DIAS as [n, l] (n)}
       <label class="dia-check"><input type="checkbox" checked={torso.includes(n)} onchange={() => alternarTorso(n)} /><span>{l}</span></label>

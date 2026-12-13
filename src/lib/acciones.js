@@ -582,6 +582,31 @@ export function jueves2026() {
   });
 }
 
+// Fruta y pimiento (buzón del 2 y del 11-dic): el pimiento rojo no le gusta (las recetas lo cambian por verde), la
+// ternera salteada estilo oriental le encanta (favorita) y la manzana y la pera las toma peladas. Una sola vez
+export function fruta2026() {
+  const e = get(estado);
+  if (!e.perfil || e.migraciones?.fruta2026) return;
+  actualizar((x) => {
+    x.perfil = { ...x.perfil, noMeGusta: [...new Set([...(x.perfil.noMeGusta || []), 'pimiento_rojo'])] };
+    x.favoritas = [...new Set([...(x.favoritas || []), 'ternera-pimientos-arroz'])];
+    x.migraciones = { ...x.migraciones, fruta2026: true };
+  });
+}
+
+// CrossFit (Sergio, 13-dic): se apunta a un box 3 días y ahora el CrossFit manda sobre la HYROX. Sus clases
+// sustituyen la fuerza y las estaciones; se quedan la carrera (series, rodaje y largo) y el torso. Hasta que diga sus
+// días, lunes, miércoles y viernes a su hora de entreno (se cambia en Configurar). Una sola vez
+export function crossfit2026() {
+  const e = get(estado);
+  if (!e.hyrox?.config || e.migraciones?.crossfit2026) return;
+  actualizar((x) => {
+    const c = x.hyrox.config;
+    if (!c.crossfit) x.hyrox.config = { ...c, crossfit: { dias: [1, 3, 5], hora: c.hora || '10:00', desde: '2026-12-14' } };
+    x.migraciones = { ...x.migraciones, crossfit2026: true };
+  });
+}
+
 // Comida (Sergio, 2-dic): 5 tomas, con un tentempié post-entreno a media mañana (entrena a las 10:00 y no comía
 // hasta las 14:00) y una cena de verdad, y déficit suave (−15 %) porque ahora prioriza ganar músculo. Una sola vez
 export function comida2026() {

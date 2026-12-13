@@ -3,7 +3,7 @@ import './app.css';
 import App from './App.svelte';
 import { iniciarNube } from './lib/nube/sincro.js';
 import { iniciarAvisos } from './lib/nube/avisos.js';
-import { completarMenu, congelarSesiones, reajustarPlan, revisarGasto, horaHyrox2026, rehacerDiasCarrera, bloqueTrasHyrox2026, proteina2026, mananas2026, natacion2026, carrera2026, hyroxReal2026, jueves2026, legumbres2026, separarPlanAnterior, fuerza2026, reparto2026, comida2026 } from './lib/acciones.js';
+import { completarMenu, congelarSesiones, reajustarPlan, revisarGasto, horaHyrox2026, rehacerDiasCarrera, bloqueTrasHyrox2026, proteina2026, mananas2026, natacion2026, carrera2026, hyroxReal2026, jueves2026, legumbres2026, separarPlanAnterior, fuerza2026, reparto2026, comida2026, crossfit2026, fruta2026 } from './lib/acciones.js';
 import { get } from 'svelte/store';
 import { estado } from './stores/estado.js';
 import { hoja } from './stores/ui.js';
@@ -54,6 +54,10 @@ copiarHoy().finally(() => {
   reparto2026();
   // 5 tomas (post-entreno y cena de verdad) y déficit del −15 %
   comida2026();
+  // CrossFit 3 días en lugar de la fuerza y las estaciones
+  crossfit2026();
+  // Pimiento verde en vez de rojo y la ternera oriental, favorita
+  fruta2026();
   completarMenu();
   // Los días de carga y de carrera hechos con reglas anteriores rehacen lo que te queda por comer
   rehacerDiasCarrera();

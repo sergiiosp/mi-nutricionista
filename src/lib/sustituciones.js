@@ -15,6 +15,9 @@ export const SUSTITUTOS = {
   leche_desnatada: ['bebida_soja', 'bebida_avena', 'bebida_almendra', 'leche_sin_lactosa'],
   leche_sin_lactosa: ['bebida_avena', 'bebida_almendra', 'bebida_soja'],
   leche_proteinas: ['bebida_soja', 'bebida_avena'],
+  pimiento_rojo: ['pimiento_verde'],
+  manzana: ['manzana_pelada'],
+  pera: ['pera_pelada'],
 };
 
 // Cómo se nombra cada ingrediente en el título y los pasos de las recetas
@@ -23,10 +26,12 @@ const PALABRAS = {
   frutos_secos_mix: [/frutos secos/gi], cacahuete_polvo: [/cacahuete en polvo/gi], crema_avellana: [/crema de avellanas?( y cacao)?/gi],
   granola: [/granola/gi], leche_semi: [/leche semidesnatada/gi, /\bleche\b/gi], leche_desnatada: [/leche desnatada/gi, /\bleche\b/gi],
   leche_sin_lactosa: [/leche sin lactosa/gi, /\bleche\b/gi], leche_proteinas: [/leche \+?proteínas/gi, /\bleche\b/gi],
+  pimiento_rojo: [/pimientos rojos/gi, /pimiento rojo/gi], manzana: [/\bmanzanas?\b/gi], pera: [/\bperas?\b/gi],
 };
 const CORTO = {
   almendra_tostada: 'almendras tostadas', pistacho: 'pistachos', pipas_calabaza: 'pipas de calabaza', pipas_girasol: 'pipas de girasol',
   mezcla_semillas: 'semillas', proteina_whey: 'proteína whey', cacao: 'cacao puro', avena: 'copos de avena', cereales_trigo_0: 'cereales de trigo',
+  pimiento_verde: 'pimiento verde', manzana_pelada: 'manzana pelada', pera_pelada: 'pera pelada',
   bebida_avena: 'bebida de avena', bebida_almendra: 'bebida de almendras', bebida_soja: 'bebida de soja', leche_sin_lactosa: 'leche sin lactosa',
 };
 const LECHES = ['leche_semi', 'leche_desnatada', 'leche_sin_lactosa', 'leche_proteinas'];

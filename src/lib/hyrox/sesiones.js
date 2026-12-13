@@ -13,6 +13,8 @@ export const TIPOS = {
   compromised: { nombre: 'Compromised running', emoji: '🔁', color: 'amarillo', rpe: 8, met: 9.5, carbos: 5, clase: 'hyrox' },
   simulacro: { nombre: 'Simulacro', emoji: '🏁', color: 'primario', rpe: 9, met: 9.5, carbos: 6, clase: 'hyrox' },
   recuperacion: { nombre: 'Recuperación activa', emoji: '🧘', color: 'gris', rpe: 2, met: 2.5, carbos: 0, clase: 'suave' },
+  // Clase en un box de CrossFit (Configurar): fuerza, gimnásticos y metcon. Sergio se apuntó en diciembre de 2026
+  crossfit: { nombre: 'CrossFit', emoji: '🏋️', color: 'coral', rpe: 8, met: 8, carbos: 4, clase: 'hyrox' },
   natacion: { nombre: 'Natación suave', emoji: '🏊', color: 'azul', rpe: 3, met: 6, carbos: 0, clase: 'suave' },
   activacion: { nombre: 'Activación pre-carrera', emoji: '🔋', color: 'primario', rpe: 4, met: 6, carbos: 7, clase: 'hyrox' },
   carrera: { nombre: 'HYROX', emoji: '🏆', color: 'primario', rpe: 10, met: 10, carbos: 6, clase: 'hyrox' },
@@ -371,6 +373,17 @@ export function construirSesion(ctx) {
       distancia = estaciones.length + 3;
       break;
     }
+    case 'crossfit': {
+      // La clase la marca el box: aquí solo cómo encajarla en el resto de la semana
+      duracion = 60;
+      titulo = factor < 0.9 ? 'CrossFit (semana de descarga)' : 'CrossFit';
+      bloques.push({ titulo: 'La clase del box', lineas: ['Calentamiento y técnica con el grupo', 'Fuerza o halterofilia: la parte de fuerza de tu semana', 'WOD (metcon)'] });
+      notas.push(factor < 0.9
+        ? 'Semana de descarga: escala los pesos a un 70 % y haz el WOD a ritmo controlado, sin ir a tope.'
+        : 'Escala lo que haga falta para acabar el WOD con técnica limpia. Al registrar, apunta el WOD y tu resultado: así se ve tu progreso.');
+      if (config.torso?.dias?.length) notas.push('Si el WOD lleva mucho tirón o empuje (dominadas, press, fondos), en tu torso de mañana quita una serie de lo que ya hiciste.');
+      break;
+    }
     case 'natacion': {
       // Suave y de técnica: trabajo aeróbico sin impacto y hombros sueltos (el día ya tiene fuerza)
       duracion = fase === 'taper' || factor < 0.9 ? 25 : 35;
@@ -414,9 +427,9 @@ export function construirSesion(ctx) {
     rpe: tipo === 'series' && fase === 'taper' ? 6 : Math.min(10, T.rpe + (T.clase === 'fuerza' && fase !== 'taper' ? ex.rpe : 0)),
     duracion: Math.round(duracion),
     distancia: Math.round(distancia * 10) / 10,
-    calentamiento: sinGym && ['fuerza', 'hyrox'].includes(T.clase) ? ['8 min de trote suave', 'Movilidad dinámica de cadera, tobillos y hombros (5 min)', '10 sentadillas, 10 zancadas y 5 flexiones a ritmo suave'] : CALENTAMIENTO[T.clase] || [],
+    calentamiento: sinGym && ['fuerza', 'hyrox'].includes(T.clase) ? ['8 min de trote suave', 'Movilidad dinámica de cadera, tobillos y hombros (5 min)', '10 sentadillas, 10 zancadas y 5 flexiones a ritmo suave'] : tipo === 'crossfit' ? ['Lo dirige el box: llega 5 min antes y suelta hombros, cadera y tobillos'] : CALENTAMIENTO[T.clase] || [],
     bloques,
-    vueltaCalma: VUELTA_CALMA[T.clase] || [],
+    vueltaCalma: tipo === 'crossfit' ? ['5 min de estiramientos de lo que más haya trabajado el WOD', 'Come algo con hidratos y proteína en la hora siguiente'] : VUELTA_CALMA[T.clase] || [],
     notas,
     ejercicios,
     sinGym,

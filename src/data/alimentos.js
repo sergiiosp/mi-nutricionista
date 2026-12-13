@@ -71,6 +71,9 @@ export const ALIMENTOS = {
   // ── Fruta ────────────────────────────────────────────────────────────────
   platano: { nombre: 'Plátano', kcal: 95, p: 1.2, c: 20, g: 0.3, f: 2, grupo: 'fruta', dieta: 'vegetal', al: [], mercadona: '3819', rendimiento: 0.68, unidad: { n: 'plátano', pl: 'plátanos', g: 110 } },
   manzana: { nombre: 'Manzana', kcal: 52, p: 0.3, c: 12, g: 0.2, f: 2.2, grupo: 'fruta', dieta: 'vegetal', al: ['fruta_piel'], mercadona: '8177', rendimiento: 0.9, unidad: { n: 'manzana', pl: 'manzanas', g: 170 } },
+  // Peladas: para quien tiene alergia a la piel de la fruta (Sergio las toma así, 13-dic)
+  manzana_pelada: { nombre: 'Manzana pelada', kcal: 52, p: 0.3, c: 12, g: 0.2, f: 1.8, grupo: 'fruta', dieta: 'vegetal', al: [], mercadona: '8177', rendimiento: 0.8, unidad: { n: 'manzana', pl: 'manzanas', g: 150 } },
+  pera_pelada: { nombre: 'Pera pelada', kcal: 57, p: 0.4, c: 13, g: 0.1, f: 2.5, grupo: 'fruta', dieta: 'vegetal', al: [], mercadona: '3119', rendimiento: 0.8, unidad: { n: 'pera', pl: 'peras', g: 135 } },
   pera: { nombre: 'Pera conferencia', kcal: 57, p: 0.4, c: 13, g: 0.1, f: 3, grupo: 'fruta', dieta: 'vegetal', al: ['fruta_piel'], mercadona: '3119', rendimiento: 0.9, unidad: { n: 'pera', pl: 'peras', g: 150 } },
   kiwi: { nombre: 'Kiwi', kcal: 61, p: 1.1, c: 12, g: 0.5, f: 3, grupo: 'fruta', dieta: 'vegetal', al: [], mercadona: '3820', rendimiento: 0.85, unidad: { n: 'kiwi', pl: 'kiwis', g: 85 } },
   naranja: { nombre: 'Naranja', kcal: 45, p: 0.9, c: 9, g: 0.2, f: 2, grupo: 'fruta', dieta: 'vegetal', al: [], mercadona: '3235', rendimiento: 0.7, unidad: { n: 'naranja', pl: 'naranjas', g: 160 } },
@@ -81,6 +84,7 @@ export const ALIMENTOS = {
   brocoli: { nombre: 'Brócoli (congelado)', kcal: 34, p: 2.8, c: 4.5, g: 0.4, f: 2.6, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '61261' },
   espinacas: { nombre: 'Espinacas (congeladas)', kcal: 23, p: 2.9, c: 1.4, g: 0.4, f: 2.2, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '61279' },
   calabacin: { nombre: 'Calabacín', kcal: 17, p: 1.2, c: 2.5, g: 0.3, f: 1, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69338', rendimiento: 0.95 },
+  pimiento_verde: { nombre: 'Pimiento verde', kcal: 20, p: 0.9, c: 3, g: 0.2, f: 1.7, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69320', rendimiento: 0.85 },
   pimiento_rojo: { nombre: 'Pimiento rojo', kcal: 31, p: 1, c: 5, g: 0.3, f: 2, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69310', rendimiento: 0.85 },
   cebolla: { nombre: 'Cebollas', kcal: 40, p: 1.1, c: 8, g: 0.1, f: 1.7, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69089', rendimiento: 0.9 },
   ajo: { nombre: 'Ajos', kcal: 140, p: 6, c: 28, g: 0.5, f: 2, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69297', rendimiento: 0.85, unidad: { n: 'diente', pl: 'dientes', g: 5 }, redondeo: 'unidad', despensa: true },

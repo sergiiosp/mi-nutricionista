@@ -63,6 +63,12 @@ const PORQUE = {
     estimulo: 'Movimiento muy suave y movilidad: más riego en el músculo y menos rigidez.',
     acabar: 'Más suelto que al empezar. Si acabas cansado, te has pasado.',
   },
+  crossfit: {
+    corto: 'CrossFit: fuerza, gimnásticos y metcon en el box',
+    objetivo: 'Fuerza general, potencia y capacidad de trabajar cansado: la base que sustituye a tu fuerza y tus estaciones.',
+    estimulo: 'Mezcla de fuerza o halterofilia y un WOD intenso, con mucho trabajo de todo el cuerpo.',
+    acabar: 'Cansado pero con la técnica entera: si para terminar el WOD tienes que romper la técnica, escala.',
+  },
   natacion: {
     corto: 'Aeróbico sin impacto y espalda suelta',
     objetivo: 'Sumar trabajo aeróbico sin cargar las piernas y gastar algo más mientras bajas grasa.',
