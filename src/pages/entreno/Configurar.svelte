@@ -47,6 +47,9 @@
   let crossfit = $state([...(previa.crossfit?.dias || [])]);
   let horaCrossfit = $state(previa.crossfit?.hora || previa.hora || '10:00');
   const alternarCrossfit = (n) => (crossfit = crossfit.includes(n) ? crossfit.filter((x) => x !== n) : [...crossfit, n]);
+  let prep = $state([...(previa.hyroxPrep?.dias || [])]);
+  let horaPrep = $state(previa.hyroxPrep?.hora || '18:30');
+  const alternarPrep = (n) => (prep = prep.includes(n) ? prep.filter((x) => x !== n) : [...prep, n]);
   let torso = $state([...(previa.torso?.dias || [])]);
   let horaTorso = $state(previa.torso?.hora || '18:00');
   const alternarTorso = (n) => (torso = torso.includes(n) ? torso.filter((x) => x !== n) : [...torso, n]);
@@ -78,7 +81,8 @@
       categoria, nivel, dias, hora, material, lesiones, enfoque, exigencia,
       natacion: natacion.length ? { dias: natacion, hora: horaNatacion } : null,
       torso: torso.length ? { dias: torso, hora: horaTorso } : null,
-      crossfit: crossfit.length ? { desde: previa.crossfit?.desde || hoyISO(), dias: crossfit, hora: horaCrossfit } : null,
+      crossfit: crossfit.length ? { ...(previa.crossfit || {}), desde: previa.crossfit?.desde || hoyISO(), dias: crossfit, hora: horaCrossfit } : null,
+      hyroxPrep: prep.length ? { ...(previa.hyroxPrep || {}), desde: previa.hyroxPrep?.desde || hoyISO(), dias: prep, hora: horaPrep } : null,
       espalda,
       masCarrera: masCarrera.length ? { dias: masCarrera, hora: horaCarreraExtra } : null,
       marcas: { ...(previa.marcas || {}), t5k: marca(t5k, 900, 3600), ski1000: marca(ski, 150, 480), row1000: marca(row, 150, 480), tMedia: marca(media, 3600, 14400) },
@@ -176,6 +180,12 @@
     {/each}
   </fieldset>
   {#if crossfit.length}<label class="campo"><span>Hora de la clase</span><input type="time" bind:value={horaCrossfit} step="900" /></label>{/if}
+  <fieldset class="dias-sel"><legend>Hyrox prep en open (el primer día, series y estaciones; el segundo, rodaje y estaciones)</legend>
+    {#each DIAS as [n, l] (n)}
+      <label class="dia-check"><input type="checkbox" checked={prep.includes(n)} onchange={() => alternarPrep(n)} /><span>{l}</span></label>
+    {/each}
+  </fieldset>
+  {#if prep.length}<label class="campo"><span>Hora del Hyrox prep</span><input type="time" bind:value={horaPrep} step="900" /></label>{/if}
   <fieldset class="dias-sel"><legend>Torso y brazos aparte (opcional; con dos días: espalda y bíceps el primero, pecho, hombro y tríceps el segundo)</legend>
     {#each DIAS as [n, l] (n)}
       <label class="dia-check"><input type="checkbox" checked={torso.includes(n)} onchange={() => alternarTorso(n)} /><span>{l}</span></label>

@@ -381,7 +381,17 @@ export function construirSesion(ctx) {
       notas.push(factor < 0.9
         ? 'Semana de descarga: escala los pesos a un 70 % y haz el WOD a ritmo controlado, sin ir a tope.'
         : 'Escala lo que haga falta para acabar el WOD con técnica limpia. Al registrar, apunta el WOD y tu resultado: así se ve tu progreso.');
-      if (config.torso?.dias?.length) notas.push('Si el WOD lleva mucho tirón o empuje (dominadas, press, fondos), en tu torso de mañana quita una serie de lo que ya hiciste.');
+      // Accesorios al acabar la clase (Sergio, 14-dic): brazos y hombro para ganar músculo, ya sin sesión de torso
+      if (ctx.accesorios && fase !== 'taper') {
+        const lista = ctx.accesorios === 'A'
+          ? [['curl_escalera', '2 × 3-4-5-6-7'], ['press_frances', '3 × 10-12'], ['elevaciones', '3 × 12-15']]
+          : [['curl_martillo', '3 × 10-12'], ['extension_triceps', '3 × 12-15'], ['face_pull', '3 × 15']];
+        const l = factor < 0.9 ? lista.map(([id, s]) => [id, s.replace(/^3 ×/, '2 ×')]) : lista;
+        bloques.push({ titulo: 'Accesorios al acabar (15-20 min)', lineas: l.map(([id, s]) => `${ejercicio(id).nombre}: ${s}`) });
+        ejercicios = aRegistrables(l, config.lesiones || []);
+        duracion += 20;
+        if (l.some(([id]) => id === 'curl_escalera')) notas.push('Curl en escalera: 3, 4, 5, 6 y 7 repeticiones con 15 s entre escalones; 2:30 y otra ronda. Un peso con el que harías 10-12 limpias.');
+      }
       break;
     }
     case 'natacion': {

@@ -51,10 +51,12 @@ const FACTOR_EXIGENCIA = { normal: 1, exigente: 1.1, muy: 1.2 };
 // Lo que pide piernas frescas: tras una carrera corta, al día siguiente y al otro se cambia por rodaje suave
 // El mismo día, primero la sesión de la mañana
 const porFechaYHora = (a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || '');
-const KM_RUN = ['rodaje', 'series', 'umbral', 'largo', 'compromised', 'simulacro', 'popular'];
+const KM_RUN = ['rodaje', 'series', 'umbral', 'largo', 'compromised', 'simulacro', 'popular', 'estaciones'];
 const kmCarrera = (l) => l.filter((s) => KM_RUN.includes(s.tipo)).reduce((a, s) => a + (s.distancia || 0), 0);
 // El CrossFit cuenta desde la semana en que empieza (config.crossfit.desde): las de antes se quedan como eran
 const conCrossfit = (config, lunes) => !!config.crossfit?.dias?.length && (!config.crossfit.desde || lunes >= config.crossfit.desde);
+// Hyrox prep en open (config.hyroxPrep): desde la semana en que empieza
+const conHyroxPrep = (config, lunes) => !!config.hyroxPrep?.dias?.length && (!config.hyroxPrep.desde || lunes >= config.hyroxPrep.desde);
 const RUN_FUERTE = ['series', 'umbral', 'largo', 'compromised', 'simulacro', 'estaciones'];
 
 const ordenSemana = (d) => (d + 6) % 7; // lunes = 0 … domingo = 6
@@ -63,6 +65,36 @@ export function lunesDe(iso) {
   return sumarDias(iso, -ordenSemana(fechaDe(iso).getDay()));
 }
 const diasEntre = (a, b) => Math.round((fechaDe(b) - fechaDe(a)) / 86400000);
+
+/** Hyrox prep, primer día: las series de VO2 con las piernas frescas y después un bloque corto de estaciones. */
+function hyroxPrepSeries(series, ctx) {
+  // (el circuito contrario al del viernes, para no repetir estaciones en la semana)
+  const est = construirSesion({ ...ctx, tipo: 'estaciones', factor: ctx.factor * 0.6, semana: ctx.semana + 1 });
+  return {
+    ...series,
+    titulo: `Hyrox prep: ${series.titulo.replace(/^Series /, '')} + estaciones`,
+    bloques: [...series.bloques, ...est.bloques.map((b) => ({ ...b, titulo: `Después: ${b.titulo}` }))],
+    duracion: series.duracion + est.duracion - 15,
+    notas: ['Open sin monitor: primero las series (en cinta o en la calle), con las piernas frescas; luego las estaciones, con técnica y sin ir a tope.', ...series.notas],
+    vueltaCalma: est.vueltaCalma,
+  };
+}
+
+/** Hyrox prep, segundo día: rodaje suave de 20 min y estaciones (o compromised desde la construcción, en semanas alternas). */
+function hyroxPrepRodaje(ctx) {
+  const tipo = ctx.fase !== 'base' && ctx.semana % 2 === 1 ? 'compromised' : 'estaciones';
+  const est = construirSesion({ ...ctx, tipo });
+  const z2 = ctx.rit.z2;
+  return {
+    ...est,
+    titulo: `Hyrox prep: rodaje + ${est.titulo.replace(/^Estaciones /, 'estaciones ').replace(/^Compromised/, 'compromised')}`,
+    bloques: [{ titulo: '20 min de rodaje suave', lineas: [`Ritmo ${mmss(z2)}/km o más lento`, ...lineaPulso(ctx.rit), 'Es tu carrera suave de la semana y el calentamiento de las estaciones'] }, ...est.bloques],
+    calentamiento: ['El rodaje es el calentamiento: al acabarlo, 5 min de movilidad de cadera y hombros'],
+    duracion: est.duracion + 10,
+    distancia: (est.distancia || 0) + Math.round(((20 * 60) / z2) * 10) / 10,
+    notas: ['Open sin monitor: sigue la sesión tal cual y apunta tus tiempos al registrar.', ...est.notas],
+  };
+}
 
 /** Ajuste de la semana w según cómo fue la anterior (solo si ya terminó). */
 function ajusteSemana(sesionesPrevias, registros, hoy) {
@@ -166,6 +198,17 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       }
     }
 
+    // Semana de box (Sergio, 14-dic): CrossFit con monitor (aparte, más abajo) y Hyrox prep en open, cada día a su
+    // hora. El primer día de Hyrox prep, las series de VO2 y un bloque corto de estaciones; el segundo, un rodaje
+    // suave y estaciones (o compromised); el sábado, el largo. El resto de la plantilla no cuenta
+    let diasW = dias;
+    const box = conHyroxPrep(config, lunes) && fase !== 'taper';
+    if (box) {
+      const prep = [...new Set(config.hyroxPrep.dias)].sort((a, b) => ordenSemana(a) - ordenSemana(b)).slice(0, 2);
+      diasW = [...prep, 6];
+      tipos = [...prep.map((_, i) => (i === 0 ? 'series' : 'prep2')), 'largo'];
+    }
+
     const semana = { w, fase, deload, ajuste, lunes, sesiones: [] };
     let nFuerza = 0;
     let nTorso = 0;
@@ -178,20 +221,24 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
     const movida = (id) => (movidas[id] && movidas[id] >= lunes && movidas[id] <= domingo ? movidas[id] : null);
     tipos.forEach((tipo, i) => {
       if (!tipo) return; // semana de carrera: ese día no toca
-      const d = dias[i];
+      const d = diasW[i];
       let fecha = sumarDias(lunes, ordenSemana(d));
       if (carrera && fecha >= carrera) return; // nada el mismo día o después de la carrera
       const id = `s${w}-${d}`;
-      const contenido = construirSesion({
-        tipo, fase, p, factor: factor * (FACTOR_EXIGENCIA[config.exigencia] || 1), semana: w, config, perfil, rit,
+      const fx = factor * (FACTOR_EXIGENCIA[config.exigencia] || 1);
+      const prepDia = box && config.hyroxPrep.dias.includes(d);
+      let contenido = tipo === 'prep2' ? hyroxPrepRodaje({ fase, p, factor: fx, semana: w, config, perfil, rit }) : construirSesion({
+        tipo, fase, p, factor: fx, semana: w, config, perfil, rit,
         completo: w === simCompletoSemana, mitad: (w % 2 === 0 ? '1-4' : '5-8'),
         variante: tipo === 'fuerza' ? (pierna ? 'P' : nFuerza++ % 2 === 0 ? 'A' : 'B') : tipo === 'torso' ? (unTorso ? 'C' : nTorso++ % 2 === 0 ? 'A' : 'B') : 'A',
         // Lo que marques en la sesión manda; si no, la fuerza y las estaciones de un viaje sin máquinas van sin gimnasio
         sinGym: id in sinGym ? !!sinGym[id] : diasSinGym.has(movida(id) || fecha) && ['fuerza', 'hyrox'].includes(TIPOS[tipo].clase),
       });
+      if (prepDia && tipo === 'series') contenido = hyroxPrepSeries(contenido, { fase, p, factor: fx, semana: w, config, perfil, rit });
       const original = fecha;
       if (movida(id)) fecha = movida(id);
-      semana.sesiones.push({ id, semana: w, fase, fecha, fechaOriginal: original, hora: config.hora || perfil?.horaEntreno || '19:00', ...contenido, rpe: deload ? Math.max(2, contenido.rpe - 1) : contenido.rpe });
+      const hora = prepDia ? config.hyroxPrep.hora || '18:30' : config.hora || perfil?.horaEntreno || '19:00';
+      semana.sesiones.push({ id, semana: w, fase, fecha, fechaOriginal: original, hora, ...contenido, rpe: deload ? Math.max(2, contenido.rpe - 1) : contenido.rpe });
     });
 
     if (carrera && w === N - 1) {
@@ -211,12 +258,13 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
     }
     // Clases de CrossFit (Configurar): una sesión del box esos días, a su hora; nada desde 3 días antes de una carrera
     // HYROX. Se mueven de día como las demás
+    const accesorios = config.crossfit?.accesorios || [];
     for (const d of conCrossfit(config, lunes) ? config.crossfit.dias : []) {
       const fecha = sumarDias(lunes, ordenSemana(d));
       if (fase === 'taper' && carrera && fecha >= sumarDias(carrera, -3)) continue;
       if (carrera && fecha >= carrera) continue;
       const id = `s${w}-cf${d}`;
-      semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.crossfit.hora || config.hora || '10:00', ...construirSesion({ tipo: 'crossfit', fase, p, factor, semana: w, config, perfil, rit }), rpe: deload ? 7 : 8 });
+      semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora: config.crossfit.hora || config.hora || '10:00', ...construirSesion({ tipo: 'crossfit', fase, p, factor, semana: w, config, perfil, rit, accesorios: accesorios.includes(d) ? (accesorios.indexOf(d) % 2 === 0 ? 'A' : 'B') : null }), rpe: deload ? 7 : 8 });
     }
     // Torso y brazos por la tarde (Configurar): más músculo. Sergio lo eligió el 2-dic en lugar de la natación y el
     // mismo día pidió repartirlo mejor: martes (tras las series) y jueves (tras el rodaje), con la fuerza de la

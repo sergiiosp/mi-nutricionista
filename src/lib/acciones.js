@@ -594,19 +594,39 @@ export function fruta2026() {
   });
 }
 
-// CrossFit (Sergio, 13-dic): se apunta a un box 3 días y ahora el CrossFit manda sobre la HYROX. Sus clases
-// sustituyen la fuerza y las estaciones; se quedan la carrera (series, rodaje y largo) y el torso. Hasta que diga sus
-// días, lunes, miércoles y viernes a las 18:00: las quiere por la tarde para dormir más (se cambia en Configurar).
-// Una sola vez
+// CrossFit (Sergio, 13 y 14-dic): el CrossFit manda sobre la HYROX. Lunes, martes y jueves a las 18:30, clase con
+// monitor (lunes y jueves, con accesorios de brazos al acabar, en lugar del torso); miércoles y viernes a las 18:30,
+// Hyrox prep en open (miércoles series de VO2 + estaciones; viernes rodaje suave + estaciones); sábado, largo.
+// Se levanta a las 8:00 para dormir más. Se cambia en Configurar. Una sola vez
 export function crossfit2026() {
   const e = get(estado);
   if (!e.hyrox?.config || e.migraciones?.crossfit2026) return;
   actualizar((x) => {
     const c = x.hyrox.config;
-    if (!c.crossfit) x.hyrox.config = { ...c, crossfit: { dias: [1, 3, 5], hora: '18:00', desde: '2026-12-14' } };
+    if (!c.crossfit) {
+      x.hyrox.config = {
+        ...c,
+        crossfit: { dias: [1, 2, 4], hora: '18:30', desde: '2026-12-14', accesorios: [1, 4] },
+        hyroxPrep: { dias: [3, 5], hora: '18:30', desde: '2026-12-14' },
+        torso: null, masCarrera: null, natacion: null,
+      };
+    }
     // Por la tarde para dormir más: se levanta a las 8:00 (antes a las 7:00)
     if (!x.perfil.despertar || x.perfil.despertar < '08:00') x.perfil = { ...x.perfil, despertar: '08:00' };
     x.migraciones = { ...x.migraciones, crossfit2026: true };
+  });
+}
+
+// Vuelta al trabajo el lunes 19-ene-2027, de 9:00 a 17:15 (lo dijo el 14-dic): desde ese día el menú cuenta con la
+// jornada (comida a mediodía, merienda antes de entrenar a las 18:30). Una sola vez, ese día o después
+export function trabajo2027() {
+  const e = get(estado);
+  if (hoyISO() < '2027-01-19' || !e.perfil || e.migraciones?.trabajo2027) return;
+  actualizar((x) => {
+    const antes = x.perfil.trabajoAntes || {};
+    const trabajo = antes.trabajo && antes.trabajo !== 'no' ? antes.trabajo : 'sentado';
+    x.perfil = { ...x.perfil, trabajo, trabajoInicio: '09:00', trabajoFin: '17:15' };
+    x.migraciones = { ...x.migraciones, trabajo2027: true };
   });
 }
 

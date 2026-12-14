@@ -1,5 +1,5 @@
-// Prueba del 13-dic: Sergio se apunta a CrossFit 3 días (sustituye la fuerza y las estaciones; se quedan la carrera
-// y el torso) y, del buzón, pimiento verde en vez de rojo, la ternera oriental favorita, manzana y pera peladas y
+// Prueba del 13 y 14-dic: CrossFit lunes, martes y jueves y Hyrox prep miércoles y viernes a las 18:30, largo el
+// sábado y vuelta al trabajo el 19-ene y, del buzón, pimiento verde en vez de rojo, la ternera oriental favorita, manzana y pera peladas y
 // como mucho un plátano al día.
 const REAL = Date;
 const ahora = '2026-12-13T09:00:00';
@@ -20,27 +20,44 @@ const perfil = { sexo: 'h', edad: 30, altura: 178, peso: 89, grasa: 14.1, trabaj
 const config = { inicio: '2026-11-16', fechaCarrera: null, categoria: 'doubles', nivel: 'intermedio', dias: [1, 2, 3, 5, 6], hora: '10:00', material: {}, lesiones: [], marcas: { t5k: 1440, tMedia: 7200 }, enfoque: 'hyrox', exigencia: 'exigente', natacion: null, torso: { dias: [2, 4], hora: '18:00' }, espalda: false, masCarrera: { dias: [4], hora: '10:00' } };
 actualizar((e) => { e.perfil = perfil; e.hyrox = { config, registros: {}, movidas: {} }; e.agenda = { eventos: [{ id: 'diezk-2026-12-31', fecha: '2026-12-31', hora: '09:00', km: 10, nombre: '10 km' }], viajes: [] }; e.migraciones = {}; e.favoritas = []; });
 
-// CrossFit
+// CrossFit y Hyrox prep (13 y 14-dic)
 crossfit2026();
-ok(get(estado).hyrox.config.crossfit?.dias.join() === '1,3,5' && get(estado).hyrox.config.crossfit.hora === '18:00' && get(estado).perfil.despertar === '08:00', 'CrossFit lunes, miércoles y viernes a las 18:00 y a levantarse a las 8:00 (se cambia en Configurar y en Tu perfil)');
+const c = get(estado).hyrox.config;
+ok(c.crossfit?.dias.join() === '1,2,4' && c.crossfit.hora === '18:30' && c.crossfit.accesorios.join() === '1,4' && c.hyroxPrep?.dias.join() === '3,5' && c.hyroxPrep.hora === '18:30', 'CrossFit lunes, martes y jueves y Hyrox prep miércoles y viernes, todo a las 18:30');
+ok(!c.torso && !c.masCarrera && get(estado).perfil.despertar === '08:00', 'Sin torso ni rodaje extra aparte y a levantarse a las 8:00');
 actualizar((x) => { x.hyrox.config.crossfit = { dias: [2, 4, 6], hora: '19:00' }; });
 crossfit2026();
-ok(get(estado).hyrox.config.crossfit.dias.join() === '2,4,6', 'Una sola vez: sus días de verdad, cuando los ponga, se respetan');
-actualizar((x) => { x.hyrox.config.crossfit = { dias: [1, 3, 5], hora: '18:00', desde: '2026-12-14' }; });
+ok(get(estado).hyrox.config.crossfit.dias.join() === '2,4,6', 'Una sola vez: lo que cambie en Configurar se respeta');
+actualizar((x) => { x.hyrox.config.crossfit = { dias: [1, 2, 4], hora: '18:30', desde: '2026-12-14', accesorios: [1, 4] }; });
 const plan = planDe(get(estado));
 const pasada = plan.semanas.find((x) => x.lunes === '2026-12-07');
-ok(!pasada.sesiones.some((s) => s.tipo === 'crossfit') && pasada.sesiones.some((s) => s.tipo === 'fuerza') && get(estado).hyrox.config.crossfit.desde === '2026-12-14', 'La semana del 7-dic, ya pasada, se queda como era: el CrossFit empieza el lunes 14');
+ok(!pasada.sesiones.some((s) => s.tipo === 'crossfit') && pasada.sesiones.some((s) => s.tipo === 'fuerza'), 'La semana del 7-dic, ya pasada, se queda como era: lo nuevo empieza el lunes 14');
 const futuras = plan.semanas.filter((w) => w.lunes >= '2026-12-14');
-ok(!futuras.some((w) => w.sesiones.some((s) => ['fuerza', 'estaciones', 'compromised', 'simulacro'].includes(s.tipo))), 'Sin fuerza, estaciones, compromised ni simulacro: los cubre el box');
+ok(!futuras.some((w) => w.sesiones.some((s) => ['fuerza', 'torso', 'simulacro'].includes(s.tipo))), 'Sin fuerza, torso ni simulacro: los cubren el box y el Hyrox prep');
 const w = futuras[0];
-const tipos = (f) => w.sesiones.filter((s) => s.fecha === f).map((s) => `${s.hora} ${s.tipo}`).join(' + ');
-ok(tipos('2026-12-14') === '18:00 crossfit' && tipos('2026-12-16') === '18:00 crossfit' && tipos('2026-12-18') === '18:00 crossfit', 'Lunes, miércoles y viernes: CrossFit por la tarde');
-ok(tipos('2026-12-15') === '10:00 series + 18:00 torso' && tipos('2026-12-17') === '10:00 rodaje + 18:00 torso' && tipos('2026-12-19') === '10:00 largo', 'Se quedan las series, el rodaje, el largo y el torso');
-ok(futuras.filter((x) => x.lunes !== '2026-12-28').every((x) => x.sesiones.some((s) => s.tipo === 'largo')), 'Todas las semanas con su largo (el simulacro pasa a largo; la del 10 km, rodaje suave tras la carrera)');
+const dia = (f) => w.sesiones.filter((s) => s.fecha === f);
+const tipos = (f) => dia(f).map((s) => `${s.hora} ${s.tipo}`).join(' + ');
+ok(['2026-12-14', '2026-12-15', '2026-12-17'].every((f) => tipos(f) === '18:30 crossfit'), 'Lunes, martes y jueves: CrossFit a las 18:30');
+ok(tipos('2026-12-16') === '18:30 series' && /Hyrox prep/.test(dia('2026-12-16')[0].titulo) && dia('2026-12-16')[0].bloques.some((b) => /^Después/.test(b.titulo)), `Miércoles: ${dia('2026-12-16')[0].titulo}`);
+const vie = dia('2026-12-18')[0];
+ok(vie?.hora === '18:30' && /Hyrox prep: rodaje/.test(vie.titulo) && /rodaje suave/.test(vie.bloques[0].titulo), `Viernes: ${vie?.titulo}`);
+const circuito = (s) => s.bloques.find((b) => /rondas/.test(b.titulo))?.lineas[0];
+ok(circuito(dia('2026-12-16')[0]) !== circuito(vie), 'El miércoles y el viernes, circuitos de estaciones distintos');
+ok(tipos('2026-12-19') === '10:00 largo' && !dia('2026-12-20').length, 'Sábado largo a las 10:00 y domingo libre');
+const lun = dia('2026-12-14')[0];
+const jue = dia('2026-12-17')[0];
+ok(lun.ejercicios.some((x) => x.id === 'curl_escalera') && jue.ejercicios.some((x) => x.id === 'extension_triceps') && !dia('2026-12-15')[0].ejercicios.length, 'Accesorios de brazos tras el CrossFit del lunes (curl en escalera) y del jueves; el martes, solo la clase');
+ok(futuras.every((x) => x.sesiones.every((s) => s.fecha > '2027-01-18' && new Date(`${s.fecha}T12:00`).getDay() % 6 !== 0 ? s.hora >= '17:30' : true)), 'Desde la vuelta al trabajo, entre semana todo por la tarde');
+ok(futuras.filter((x) => x.lunes !== '2026-12-28').every((x) => x.sesiones.some((s) => s.tipo === 'largo')), 'Todas las semanas con su largo (la del 10 km, rodaje suave tras la carrera)');
 const desc = futuras.find((x) => x.deload);
-ok(desc && desc.sesiones.filter((s) => s.tipo === 'crossfit').every((s) => s.rpe === 7 && /descarga/.test(s.titulo)), 'En descarga, CrossFit más suave (esfuerzo 7)');
-const tras = plan.sesiones.find((s) => s.fecha === '2027-01-01' && s.tipo === 'crossfit');
-ok(tras && /suave/.test(tras.titulo) && tras.rpe === 6, `El día después del 10 km: «${tras?.titulo}»`);
+ok(desc && desc.sesiones.filter((s) => s.tipo === 'crossfit').every((s) => s.rpe === 7), 'En descarga, CrossFit más suave (esfuerzo 7)');
+const pre = plan.sesiones.filter((s) => s.fecha === '2026-12-30' || s.fecha === '2026-12-31');
+ok(pre.every((s) => s.tipo === 'popular'), 'La víspera y el día del 10 km, nada más que la carrera');
+
+// Vuelta al trabajo el 19-ene
+const { trabajo2027 } = await import('../src/lib/acciones.js');
+trabajo2027();
+ok(get(estado).perfil.trabajo === 'no', 'Antes del 19-ene sigue sin horario de trabajo');
 
 // Fruta y pimiento
 fruta2026();
