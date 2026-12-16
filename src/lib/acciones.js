@@ -617,6 +617,30 @@ export function crossfit2026() {
   });
 }
 
+// Volumen (Sergio, 16-dic): con el CrossFit quiere ponerse «grandote pero fibrado» y le dicen que se le ve más
+// delgado. Deja el déficit y pasa a ganar músculo en suave (+5 % sobre el gasto, unos 0,25-0,5 kg al mes) y la
+// comida se cocina para dos días: táper de casa para la oficina (tiene microondas). Una sola vez
+export function volumen2026() {
+  const e = get(estado);
+  if (!e.perfil || e.migraciones?.volumen2026) return;
+  actualizar((x) => {
+    // Sin peso objetivo: el de 84-85 kg era del bloque de definición y ahora se trata de subir
+    x.perfil = { ...x.perfil, objetivo: 'ganar', ritmo: 'suave', sobras: true, pesoObjetivo: '' };
+    x.migraciones = { ...x.migraciones, volumen2026: true };
+  });
+}
+
+// A las 7:30 desde el lunes 21-dic (lo pidió el 16-dic): entra a trabajar a las 9:00 el 19-ene y quiere coger el
+// ritmo antes. Una sola vez, ese día o después
+export function despertar2026() {
+  const e = get(estado);
+  if (hoyISO() < '2026-12-21' || !e.perfil || e.migraciones?.despertar2026) return;
+  actualizar((x) => {
+    x.perfil = { ...x.perfil, despertar: '07:30' };
+    x.migraciones = { ...x.migraciones, despertar2026: true };
+  });
+}
+
 // Vuelta al trabajo el lunes 19-ene-2027, de 9:00 a 17:15 (lo dijo el 14-dic): desde ese día el menú cuenta con la
 // jornada (comida a mediodía, merienda antes de entrenar a las 18:30). Una sola vez, ese día o después
 export function trabajo2027() {
