@@ -83,6 +83,12 @@ export function horarioDia(perfil, entreno, sesionDia = null, { sinRecena = fals
     merienda.pct += 0.04; comidaBase.pct -= 0.04;
     for (const k of ['p', 'c', 'g']) { merienda.pctM[k] += 0.04; comidaBase.pctM[k] -= 0.04; }
   }
+  // Más proteína antes de dormir (perfil.recenaP), que sale de la comida: las tomas quedan más parecidas
+  const recena = base.find((f) => f.id === 'recena');
+  if (perfil.recenaP && recena && comidaBase) {
+    comidaBase.pctM.p -= perfil.recenaP - recena.pctM.p;
+    recena.pctM.p = perfil.recenaP;
+  }
   const consejos = [];
 
   // Perfiles antiguos sin horario: horas españolas típicas

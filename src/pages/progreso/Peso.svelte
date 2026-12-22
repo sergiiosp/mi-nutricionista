@@ -7,6 +7,7 @@
   import { hoyISO } from '../../lib/planificador.js';
   import { tendencia, recomendacion, mediaSemana } from '../../lib/progreso.js';
   import { reajustarPlan } from '../../lib/acciones.js';
+  import { fuerzaSube } from '../../lib/hyrox/fuerza.js';
   import { MINIMOS } from '../../lib/gasto.js';
   import { fechaCorta, num } from '../../lib/formato.js';
   import { ultimaComposicion, cambioCuerpo, veredicto, avisoAgua, avisoVisceral } from '../../lib/cuerpo.js';
@@ -16,7 +17,7 @@
   const pesos = $derived([...$estado.pesos].sort((a, b) => a.fecha.localeCompare(b.fecha)));
   const o = $derived(calcularObjetivos($estado.perfil));
   const t = $derived(tendencia(pesos));
-  const rec = $derived(recomendacion(pesos, $estado.perfil, o));
+  const rec = $derived(recomendacion(pesos, $estado.perfil, o, { fuerza: fuerzaSube($estado.hyrox?.registros, hoy) }));
   const actual = $derived(pesos.at(-1)?.peso);
   // El número de referencia: la media de tus pesajes de los últimos 7 días (el agua de un día no engaña)
   const media = $derived(mediaSemana(pesos));
@@ -177,7 +178,7 @@
     {:else}
       <p class="pie-nota">Con dos registros verás la gráfica.</p>
     {/if}
-    <p class="pie-nota">Esperado con tu plan: {o.cambioSemanalKg > 0 ? '+' : ''}{num(o.cambioSemanalKg, 2)} kg/semana.{$estado.perfil.objetivo === 'ganar' ? ' Buscamos de 0,2 a 0,3: si en tres semanas no llegas, te propongo 150 kcal más.' : ''}</p>
+    <p class="pie-nota">Esperado con tu plan: {o.cambioSemanalKg > 0 ? '+' : ''}{num(o.cambioSemanalKg, 2)} kg/semana.{$estado.perfil.objetivo === 'ganar' ? ' Buscamos de 0,1 a 0,2. Si en tres semanas no llegas y tus kilos en el gimnasio tampoco suben, te propongo comer algo más.' : ''}</p>
   </div>
 {/if}
 

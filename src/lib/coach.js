@@ -1,6 +1,7 @@
 // «Tu semana» explicada como lo haría tu nutricionista y tu entrenador: por qué tus números, dónde estás,
 // qué esperar este mes y esta semana, y cómo vas. Todo sale de tus datos (báscula, registros, plan y agenda).
 // Cada punto: { titulo, cifra, texto (lo esencial), detalle (lo técnico, se despliega) }.
+import { fuerzaSube } from './hyrox/fuerza.js';
 import { OBJETIVOS, TRABAJO, PASOS, ritmoFase } from './nutricion.js';
 import { sumarDias } from './planificador.js';
 import { planDe } from './hyrox/index.js';
@@ -176,7 +177,7 @@ export function explicarPlan(e, o, hoy) {
   }
 
   // ── Cómo vas y qué ajusto ──
-  const rec = recomendacion(e.pesos || [], perfil, o);
+  const rec = recomendacion(e.pesos || [], perfil, o, { fuerza: fuerzaSube(e.hyrox?.registros, hoy) });
   const sesionesHechas = plan ? plan.sesiones.filter((s) => s.fecha >= sumarDias(hoy, -7) && s.fecha < hoy && s.tipo !== 'carrera') : [];
   const hechas = sesionesHechas.filter((s) => ['completa', 'parcial'].includes(e.hyrox?.registros?.[s.id]?.estado)).length;
   const vas = [

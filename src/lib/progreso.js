@@ -46,7 +46,7 @@ export function mediaSemana(pesos) {
  * Compara el ritmo real con el esperado y propone un ajuste de kcal.
  * Necesita al menos 2 semanas de datos para no reaccionar a fluctuaciones de agua.
  */
-export function recomendacion(pesos, perfil, objetivos) {
+export function recomendacion(pesos, perfil, objetivos, { fuerza = null } = {}) {
   // Ganar músculo: se mide desde la fecha de partida (perfil.pesoDesde) y, tras cada cambio de kcal, otras 3 semanas
   const ganar = perfil?.objetivo === 'ganar';
   const desde = ganar ? [perfil.pesoDesde, perfil.ajusteDesde].filter(Boolean).sort().at(-1) : null;
@@ -55,7 +55,7 @@ export function recomendacion(pesos, perfil, objetivos) {
   if (!t || t.dias < (ganar ? 20 : 13) || t.registros < 4) {
     return {
       tipo: 'info',
-      texto: perfil?.objetivo === 'ganar' ? 'Pésate una vez por semana, en ayunas y después de ir al baño. Buscamos subir de 0,2 a 0,3 kg por semana; con tres semanas de datos sabré si hay que comer más.' : 'Pésate 2-3 veces por semana, en ayunas y después de ir al baño. Con dos semanas de datos podré decirte si conviene ajustar las calorías.',
+      texto: perfil?.objetivo === 'ganar' ? 'Pésate al menos una vez por semana, en ayunas y después de ir al baño (dos o tres dan un dato más fiable). Buscamos subir de 0,1 a 0,2 kg por semana; con tres semanas de datos y tus kilos en el gimnasio sabré si hay que comer más.' : 'Pésate 2-3 veces por semana, en ayunas y después de ir al baño. Con dos semanas de datos podré decirte si conviene ajustar las calorías.',
     };
   }
   const peso = pesos.at(-1).peso;
@@ -69,8 +69,14 @@ export function recomendacion(pesos, perfil, objetivos) {
     return { tipo: 'ok', texto: `Vas a buen ritmo (${ritmo}). Seguimos igual.` };
   }
   if (objetivo === 'ganar') {
-    if (t.kgSemana < 0.2) return { tipo: 'ajuste', ajuste: 150, texto: `Tu peso ${t.kgSemana < 0.05 ? 'no sube' : 'sube despacio'} (${ritmo}, y buscamos de 0,2 a 0,3). Te propongo añadir 150 kcal al día.` };
-    if (pct > 0.6) return { tipo: 'ajuste', ajuste: -100, texto: `Estás subiendo demasiado rápido (${ritmo}); acumularás más grasa de la necesaria. Te propongo bajar 100 kcal.` };
+    // Ganar casi sin grasa (Sergio, 22-dic: unos 2 kg hasta abril). La báscula sola engaña a este ritmo: si los kilos
+    // del gimnasio suben, no se añade comida
+    if (t.kgSemana < 0.1) {
+      if (fuerza && t.kgSemana > -0.1) return { tipo: 'ok', texto: `Tu peso casi no se mueve (${ritmo}), pero tus kilos en el gimnasio suben. Vas bien: no hace falta comer más.` };
+      const n = t.kgSemana <= 0 ? 150 : 100;
+      return { tipo: 'ajuste', ajuste: n, texto: `Tu peso ${t.kgSemana < 0.05 ? 'no sube' : 'sube despacio'} (${ritmo}, y buscamos de 0,1 a 0,2). Te propongo añadir ${n} kcal al día.` };
+    }
+    if (t.kgSemana > 0.3) return { tipo: 'ajuste', ajuste: -100, texto: `Estás subiendo demasiado rápido (${ritmo}); acumularás más grasa de la necesaria. Te propongo bajar 100 kcal.` };
     return { tipo: 'ok', texto: `Ganancia controlada (${ritmo}). Perfecto para ganar músculo.` };
   }
   if (objetivo === 'recomposicion') {

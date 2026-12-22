@@ -110,13 +110,22 @@ const HORA = { S: '10:00', R: '11:20' };
 // Qué sesión sin máquinas sustituye a cada una si ese día no puedes ir al gimnasio
 const SIN_GYM = { L: ['torso', 'A'], M: ['fuerza', 'P'], J: ['torso', 'B'], S: ['torso', 'C'] };
 
+// Las series suben dentro del bloque: a cada músculo, una más en la 2.ª semana y (casi siempre) otra en la 3.ª. En el
+// bloque de fuerza la 3.ª se queda como la 2.ª: ahí lo que sube son los kilos
+const SUBE = [
+  { L: ['elevaciones'], M: ['zancadas'], S: ['press_inclinado', 'remo_mancuerna', 'curl_martillo', 'press_frances'] },
+  { L: ['remo_barra', 'extension_triceps'], M: ['pmr'], J: ['bulgara', 'curl_escalera'], S: ['press_banca'] },
+];
+const seriesDeMas = (d, id, p) => SUBE.slice(0, Math.max(0, p.bloque === 2 ? Math.min(1, p.n) : p.n)).filter((x) => x[d]?.includes(id)).length;
+
 function musculo(d, p) {
   const r = p.reps;
   if (d === 'L') return [['remo_barra', 4, r], ['elevaciones', 3, '12-15'], ['extension_triceps', 3, '10-12']];
   // El peso muerto pesado, semanas alternas en lugar del rumano
   if (d === 'M') return [p.n === 1 ? ['peso_muerto', 3, '5'] : ['pmr', 3, '8-10'], ['zancadas', 3, '10 por pierna']];
-  if (d === 'J') return [['dominadas', 4, '6-10'], ['face_pull', 3, '12-15'], ['curl_escalera', 2, '3-4-5-6-7']];
-  return [['press_banca', 4, r], ['dominadas', 4, r], ['press_inclinado', 3, r], ['remo_mancuerna', 3, r], ['elevaciones', 3, '12-15'], ['curl_martillo', 3, '10-12'], ['press_frances', 3, '10-12']];
+  // La segunda dosis de pierna de la semana, dos días después de la sentadilla
+  if (d === 'J') return [['dominadas', 4, '6-10'], ['bulgara', 3, '10 por pierna'], ['curl_escalera', 2, '3-4-5-6-7']];
+  return [['press_banca', 4, r], ['dominadas', 4, r], ['press_inclinado', 3, r], ['remo_mancuerna', 3, r], ['elevaciones', 3, '12-15'], ['face_pull', 3, '12-15'], ['curl_martillo', 3, '10-12'], ['press_frances', 3, '10-12']];
 }
 
 /**
@@ -148,13 +157,15 @@ function fuerzaYWod(d, p, w, ctx) {
     return `${e.nombre}: ${series} × ${reps}${peso || toca ? ` · ${kg(peso || toca)}` : ''}`;
   };
   const quitar = menos ? 1 : 0; // semana anterior floja o muy cargada: una serie menos en el músculo
+  const cuantas = (id, s) => (menos ? Math.max(2, s - quitar) : s + seriesDeMas(d, id, p));
   const bloques = [];
   const suave = !!p.suave;
   if (d === 'S') {
-    const lista = musculo('S', p).map(([id, s, r]) => [id, suave || p.contacto ? 2 : Math.max(2, s - quitar), r]);
+    const lista = musculo('S', p).map(([id, s, r]) => [id, suave || p.contacto ? 2 : cuantas(id, s), r]);
     bloques.push({ titulo: 'Fuerza: lo primero y sin prisa', lineas: [...lista.slice(0, 2).map((x) => linea(x)), 'Descansa 2 min entre series'] });
-    bloques.push({ titulo: 'Músculo', lineas: [...lista.slice(2, 5).map((x) => linea(x)), 'Descansa 60-90 s'] });
-    bloques.push({ titulo: 'Brazos, en superserie', lineas: [...lista.slice(5).map((x) => linea(x)), 'Una serie de cada seguida y descansa 60 s'] });
+    bloques.push({ titulo: 'Músculo', lineas: [...lista.slice(2, 4).map((x) => linea(x)), 'Descansa 60-90 s'] });
+    bloques.push({ titulo: 'Hombro, en superserie', lineas: [...lista.slice(4, 6).map((x) => linea(x)), 'Una serie de cada seguida y descansa 60 s'] });
+    bloques.push({ titulo: 'Brazos, en superserie', lineas: [...lista.slice(6).map((x) => linea(x)), 'Una serie de cada seguida y descansa 60 s'] });
     notas.push(suave ? 'Semana suave: dos series de cada con un 30 % menos de kilos y a casa.' : 'Cuando completes todas las series en lo alto del rango, te subiré 2,5 kg. Si te sobran las dominadas, cuélgate un disco.');
     if (pareja) notas.unshift(`Con ${nombre === 'Tu compañero' ? 'tu compañero' : nombre}: compartid barra y turnaos. Mientras uno hace la serie, el otro descansa y vigila.`);
   } else {
@@ -163,7 +174,7 @@ function fuerzaYWod(d, p, w, ctx) {
     const [series, reps, pct] = p.basico;
     bloques.push({ titulo: 'Fuerza: lo primero y sin prisa', lineas: [linea([BASICO[d], series, String(reps)], pct), suave ? 'Descansa 2 min: hoy tiene que sobrarte' : 'Descansa de 2 a 3 min entre series'] });
     if (!suave) {
-      bloques.push({ titulo: 'Músculo', lineas: [...musculo(d, p).map(([id, s, r]) => linea([id, Math.max(2, s - (p.contacto ? 1 : quitar)), r], id === 'peso_muerto' ? 0.75 : null)), 'Descansa 60-90 s'] });
+      bloques.push({ titulo: 'Músculo', lineas: [...musculo(d, p).map(([id, s, r]) => linea([id, p.contacto ? Math.max(2, s - 1) : cuantas(id, s), r], id === 'peso_muerto' ? 0.75 : null)), 'Descansa 60-90 s'] });
     }
     // Si la temporada se alarga más de 12 semanas, los WOD vuelven a empezar
     const wod = WODS[d][p.semana ? ((p.semana - 1) % 12) + 1 : 0] || WODS.J[0];

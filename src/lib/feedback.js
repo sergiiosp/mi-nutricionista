@@ -6,6 +6,7 @@ import { actualizar } from '../stores/estado.js';
 import { sumarDias } from './planificador.js';
 import { resumenSemanal } from './logros.js';
 import { recomendacion } from './progreso.js';
+import { fuerzaSube } from './hyrox/fuerza.js';
 import { recetaPorId, hoyISO } from './planificador.js';
 import { planDe } from './hyrox/index.js';
 import { estadisticas } from './hyrox/stats.js';
@@ -79,7 +80,7 @@ export function propuestas(e, objetivos, hoy, repaso = {}) {
   const malDormido = repaso.sueno === 'mal';
   const objetivo = e.perfil?.objetivo;
   // Lo que dice tu peso (media de las últimas semanas; con menos de 2 semanas de pesajes, nada)
-  const rec = recomendacion(e.pesos || [], e.perfil || {}, objetivos);
+  const rec = recomendacion(e.pesos || [], e.perfil || {}, objetivos, { fuerza: fuerzaSube(e.hyrox?.registros, hoy) });
   const kcal = (n, porque) => lista.push({ id: 'kcal', texto: `${n > 0 ? 'Subo' : 'Bajo'} ${Math.abs(n)} kcal al día, en hidratos`, porque, aplicar: { ajusteKcal: n } });
 
   // Primero, cómo te encuentras: con hambre o sin fuerzas, bajar más no se sostiene

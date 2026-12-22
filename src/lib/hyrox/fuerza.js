@@ -93,6 +93,12 @@ export function siguienteCarga(ultima, ej, factor = 1) {
   return { kg: objetivo, cambio: Math.round((objetivo - kg) * 10) / 10, motivo };
 }
 
+/** ¿Suben tus kilos? Media del cambio por zonas de las últimas 5 semanas: true, false o null (sin datos para saberlo). */
+export function fuerzaSube(registros, hoy) {
+  const c = progresoGrupos(historialFuerza(registros || {}), hoy, 5).grupos.map((g) => g.cambio).filter((x) => x != null);
+  return c.length >= 2 ? c.reduce((a, x) => a + x, 0) / c.length >= 2 : null;
+}
+
 /** Series de la última vez que hiciste un ejercicio (sin contar la sesión que estás registrando). */
 export function ultimaVez(registros, ej, excluir, plan = null) {
   const l = (historialFuerza(registros, plan)[ej] || []).filter((x) => x.sesion !== excluir && !x.suave);

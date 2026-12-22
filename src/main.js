@@ -3,7 +3,7 @@ import './app.css';
 import App from './App.svelte';
 import { iniciarNube } from './lib/nube/sincro.js';
 import { iniciarAvisos } from './lib/nube/avisos.js';
-import { completarMenu, congelarSesiones, reajustarPlan, revisarGasto, horaHyrox2026, rehacerDiasCarrera, bloqueTrasHyrox2026, proteina2026, mananas2026, natacion2026, carrera2026, hyroxReal2026, jueves2026, legumbres2026, separarPlanAnterior, fuerza2026, reparto2026, comida2026, crossfit2026, fruta2026, trabajo2027, volumen2026, despertar2026, navidad2026, temporada2027 } from './lib/acciones.js';
+import { completarMenu, congelarSesiones, reajustarPlan, revisarGasto, horaHyrox2026, rehacerDiasCarrera, bloqueTrasHyrox2026, proteina2026, mananas2026, natacion2026, carrera2026, hyroxReal2026, jueves2026, legumbres2026, separarPlanAnterior, fuerza2026, reparto2026, comida2026, crossfit2026, fruta2026, trabajo2027, volumen2026, despertar2026, navidad2026, temporada2027, proteinaNoche2026 } from './lib/acciones.js';
 import { get } from 'svelte/store';
 import { estado } from './stores/estado.js';
 import { hoja } from './stores/ui.js';
@@ -68,6 +68,8 @@ copiarHoy().finally(() => {
   navidad2026();
   // Del 7-ene al 4-abr, temporada de fuerza y músculo en su gimnasio en lugar del box
   temporada2027();
+  // Más proteína antes de dormir, desde mañana
+  proteinaNoche2026();
   completarMenu();
   // Los días de carga y de carrera hechos con reglas anteriores rehacen lo que te queda por comer
   rehacerDiasCarrera();

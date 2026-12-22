@@ -3,7 +3,7 @@ const almacen = new Map();
 globalThis.localStorage = { getItem: (k) => almacen.get(k) ?? null, setItem: (k, v) => almacen.set(k, String(v)), removeItem: (k) => almacen.delete(k) };
 const { generarPlanHyrox, FASES } = await import('../src/lib/hyrox/plan.js');
 const { reajustarSemana, lineasWod } = await import('../src/lib/hyrox/temporada.js');
-const { siguienteCarga, marcasFuerza, historialFuerza, ultimaVez } = await import('../src/lib/hyrox/fuerza.js');
+const { siguienteCarga, marcasFuerza, historialFuerza, ultimaVez, fuerzaSube } = await import('../src/lib/hyrox/fuerza.js');
 const { copiaSesion } = await import('../src/lib/hyrox/sesiones.js');
 const { porqueDe } = await import('../src/lib/hyrox/porque.js');
 const { estadoRevision } = await import('../src/lib/revision.js');
@@ -45,7 +45,16 @@ ok(L1.ejercicios[0].kg === 65 && L1.bloques[0].lineas[0].endsWith('4 × 8 · 65 
 ok(M('2027-01-18').ejercicios.some((x) => x.id === 'peso_muerto') && M('2027-01-11').ejercicios.some((x) => x.id === 'pmr') && M('2027-01-25').ejercicios.some((x) => x.id === 'pmr'), 'Peso muerto y rumano se alternan');
 ok(M('2027-02-01').ejercicios.length === 1 && M('2027-02-01').ejercicios[0].kg <= 70, 'Semana suave: solo el básico y con el 60 %');
 const series = sem('2027-01-11').sesiones.find((s) => s.temporada === 'S').ejercicios.reduce((a, x) => a + x.series, 0);
-ok(series === 23, `Sábado: ${series} series de torso`);
+ok(series === 26, `Sábado: ${series} series de torso`);
+// Series por músculo y semana: más pierna y suben dentro de cada bloque
+const cuenta = (l, plan = p) => { const g = {}; for (const x of plan.semanas.find((z) => z.lunes === l).sesiones) for (const y of x.ejercicios || []) g[y.grupo] = (g[y.grupo] || 0) + y.series; return g; };
+const [v1, v2, v3, v4, f2, f3] = ['2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-03-15', '2027-03-22'].map((l) => cuenta(l));
+console.log('  ', JSON.stringify(v1), JSON.stringify(v2), JSON.stringify(v3));
+ok(v1.pierna === 13, 'Pierna: 13 series en la primera semana (antes 10)');
+ok(Object.keys(v1).every((k) => v3[k] - v1[k] >= 1 && v3[k] - v1[k] <= 3 && v2[k] >= v1[k] && v3[k] >= v2[k]), 'De la 1.ª a la 3.ª semana, todos los músculos suben entre 1 y 3 series');
+ok(Object.keys(v4).every((k) => v4[k] < v1[k]), 'La semana suave baja de verdad');
+ok(JSON.stringify(f2) === JSON.stringify(f3), 'En el bloque de fuerza, la 3.ª semana sube kilos y no series');
+ok(T.every((x) => x.sesiones.every((y) => !y.ejercicios?.length || new Set(y.ejercicios.map((z) => z.id)).size === y.ejercicios.length)), 'Ningún ejercicio repetido en la misma sesión');
 ok(/rodilla/.test(M('2027-02-08').bloques[0].lineas[0]) && /suelo/.test(M('2027-03-08').bloques[0].lineas[0]), 'La cargada avanza cada bloque');
 ok(new Set(T.map((s) => s.sesiones.find((x) => x.temporada === 'X').titulo.replace(/\d+/g, ''))).size >= 5, 'Las series del miércoles rotan');
 
@@ -86,9 +95,12 @@ ok(get(estado).hyrox.marcas.peso_muerto.kg === 140 && get(estado).hyrox.config.c
 ok(e.perfil.pesoDesde === '2027-01-07', 'Las kcal no se tocan hasta tener pesajes desde el 7-ene');
 const sem4 = (sube, desde = '2027-01-07') => [0, 7, 14, 21].map((d, i) => ({ fecha: sumarDias(desde, d), peso: 88 + sube * i }));
 const g = { objetivo: 'ganar', pesoDesde: '2027-01-07' };
-ok(recomendacion(sem4(0.13), g).ajuste === 150 && recomendacion(sem4(0.25), g).tipo === 'ok', 'Menos de 0,2 kg por semana durante tres semanas: +150 kcal; con 0,25, nada');
+ok(recomendacion(sem4(0.05), g).ajuste === 100 && recomendacion(sem4(-0.05), g).ajuste === 150 && ['ok', 'ok'].join() === [0.13, 0.2].map((x) => recomendacion(sem4(x), g).tipo).join() && recomendacion(sem4(0.4), g).ajuste === -100, 'Entre 0,1 y 0,3 kg por semana no se toca; por debajo, algo más; por encima de 0,3, menos');
+ok(recomendacion(sem4(0.05), g, null, { fuerza: true }).tipo === 'ok' && recomendacion(sem4(0.05), g, null, { fuerza: false }).ajuste === 100 && recomendacion(sem4(-0.3), g, null, { fuerza: true }).ajuste === 150, 'Si los kilos suben, no añade comida, salvo que estés perdiendo peso');
+const reg = (kg2) => ({ a: { estado: 'completa', fecha: '2027-01-11', series: { press_banca: cinco(70), sentadilla: cinco(90) } }, b: { estado: 'completa', fecha: '2027-01-27', series: { press_banca: cinco(70 + kg2), sentadilla: cinco(90 + kg2) } } });
+ok(fuerzaSube(reg(5), '2027-01-28') === true && fuerzaSube(reg(0), '2027-01-28') === false && fuerzaSube({}, '2027-01-28') === null, 'Sabe si tus kilos suben, y si no hay datos no se lo inventa');
 ok(recomendacion(sem4(0, '2026-12-10'), g).tipo === 'info' && recomendacion(sem4(0.1).slice(0, 3), g).tipo === 'info', 'Antes, ni con Navidad por medio, no propone nada');
-ok(recomendacion(sem4(0.13), { ...g, ajusteDesde: '2027-01-28' }).tipo === 'info', 'Tras subir las kcal, espera otras tres semanas');
+ok(recomendacion(sem4(0.05), { ...g, ajusteDesde: '2027-01-28' }).tipo === 'info', 'Tras subir las kcal, espera otras tres semanas');
 const F = await import('../src/lib/feedback.js');
 const antesK = get(estado).perfil.ajusteKcal || 0;
 F.aplicarPropuestas([{ id: 'kcal', texto: '+150', aplicar: { ajusteKcal: 150 } }]);

@@ -696,6 +696,18 @@ export function temporada2027() {
   });
 }
 
+// Más proteína antes de dormir, que sale de la comida (Sergio, 22-dic). El menú de hoy no cambia. Una sola vez
+export function proteinaNoche2026() {
+  const e = get(estado);
+  if (!e.perfil || e.migraciones?.proteinaNoche2026) return;
+  actualizar((x) => {
+    const dHoy = x.plan?.dias.find((d) => d.fecha === hoyISO());
+    if (dHoy) dHoy.perfilFijo = { ...(dHoy.perfilFijo || {}), recenaP: null };
+    x.perfil = { ...x.perfil, recenaP: 0.25 };
+    x.migraciones = { ...x.migraciones, proteinaNoche2026: true };
+  });
+}
+
 // Vuelta al trabajo el lunes 25-ene-2027, de 9:00 a 17:15 (iba a ser el 19; lo cambió el 22-dic): desde ese día el menú cuenta con la
 // jornada (comida a mediodía, merienda antes de entrenar a las 18:30). Una sola vez, ese día o después
 export function trabajo2027() {

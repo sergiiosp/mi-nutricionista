@@ -53,6 +53,18 @@ const comida = (f, fr) => plan().dias.find((x) => x.fecha === f)?.comidas.find((
 ok(comida('2026-12-24', 'cena').libre === true && comida('2026-12-25', 'comida').libre === true && !comida('2026-12-24', 'comida').libre, 'Libres: cena del 24 y comida del 25');
 ok(JSON.stringify(plan().dias[1].comidas.map((c) => c.recetaId)) === hoyAntes, 'El menú de hoy no cambia de platos');
 ok(plan().dias.slice(2).every((x) => x.comidas.every((c) => c.libre || !c.ingredientes.some((i) => /salmon|merluza|langostino/.test(i.a)))) && !JSON.stringify(listaCompra({ ...plan(), dias: plan().dias.slice(2) })).match(/salmon|merluza|langostino/), 'Desde mañana, el menú ya hecho se queda sin salmón');
+// Más proteína antes de dormir: desde mañana, y el menú de hoy igual
+{
+  const datos = () => { const g = {}; for (const x of plan().dias.filter((y) => y.fecha > '2026-12-22')) for (const c of x.comidas) (g[c.franja] ||= []).push(macrosComida(c.ingredientes).p); return Object.fromEntries(Object.entries(g).map(([k, l]) => [k, Math.round(l.reduce((a, b) => a + b, 0) / l.length)])); };
+  const hoyMenu = () => JSON.stringify(plan().dias.find((x) => x.fecha === '2026-12-22').comidas);
+  A.reajustarPlan(); const antes = datos(); const h = hoyMenu();
+  A.proteinaNoche2026(); A.proteinaNoche2026(); A.reajustarPlan(); A.reajustarPlan(); const luego = datos();
+  console.log('  proteína por toma', JSON.stringify(antes), '→', JSON.stringify(luego));
+  ok(luego.recena >= 25 && luego.recena <= 35 && luego.comida < antes.comida, 'Antes de dormir, unos 30 g de proteína que salen de la comida');
+  const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  ok(Math.abs(total(luego) - total(antes)) <= 8, 'El total del día no cambia');
+  ok(hoyMenu() === h, 'El menú de hoy, igual');
+}
 ok(comida('2026-12-23', 'merienda').recetaId === 'tostadas-miel-pavo', 'Y mañana, antes de entrenar, tostadas con miel');
 const usados = (p) => Object.fromEntries([...listaCompra(p).grupos.flatMap((g) => g.items), ...listaCompra(p).despensa].map((i) => [i.id, i.gramos]));
 const sin = structuredClone(plan()); for (const x of sin.dias) x.comidas = x.comidas.filter((c) => !c.libre);
