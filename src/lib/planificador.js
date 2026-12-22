@@ -107,6 +107,8 @@ const conLegumbre = (r) => r.ingredientes.some((i) => LEGUMBRES.has(i.a));
 let DESPENSA = new Set();
 export function fijarDespensa(ids) { DESPENSA = new Set(ids || []); }
 
+const conAtun = (receta) => receta.ingredientes.some((i) => i.a === 'atun_natural');
+
 function puntuar(receta, ctx) {
   const { franja, usos, proteinasDia, perfil, aleatorio, enUso, errorAjuste, prefs, favoritas, estilos, carga, carrera, platanosDia = 0 } = ctx;
   let s = aleatorio() * 3;
@@ -132,6 +134,13 @@ function puntuar(receta, ctx) {
     const { grasa, fibra } = grasaRelativa(receta);
     s -= Math.max(0, grasa - 0.25) * 12 + Math.max(0, fibra - 8) * 0.3;
   }
+  // Las meriendas de antes de entrenar que elegiste (perfil.preferidasPre), casi siempre
+  if (franja.etiqueta === 'pre' && franja.tipo === 'snack' && perfil.preferidasPre?.includes(receta.id)) {
+    // (alternándolas: la que ha salido más, espera)
+    s += 12 - 6 * Math.max(0, n - Math.min(...perfil.preferidasPre.map((id) => usos[id] || 0)));
+  }
+  // Atún las veces por semana que pediste (perfil.atunSemana): hasta llegar, sale antes; después, no
+  if (perfil.atunSemana && ['comida', 'cena'].includes(franja.tipo) && conAtun(receta)) s += (ctx.atun || 0) < perfil.atunSemana ? 5 : -12;
   if (carga || carrera) {
     const { grasa, fibra, lacteo } = grasaRelativa(receta, true);
     // Carga de hidratos (los dos días antes de la carrera): todo el día con poca grasa, muy poca fibra y sin legumbre
@@ -162,7 +171,7 @@ export const recetaDelDia = (receta, objDia) => (diaEspecial(objDia) && !receta.
 function crearComida(receta, franja, objDia, obj = objetivoFranja(objDia, franja), perfil = null) {
   const r = recetaDelDia(receta, objDia);
   // Si el plato, sin desproporcionarse, no llega: un complemento que pegue (tortitas, pan, fruta, un batido…)
-  const ingredientes = r.fuera ? escalarReceta(r, obj).ingredientes : platoCompleto(r, obj, franja.tipo, perfil, { carga: objDia?.carga, carrera: objDia?.carrera });
+  const ingredientes = r.fuera ? escalarReceta(r, obj).ingredientes : platoCompleto(r, obj, franja.tipo, perfil, { ligera: franja.ligera, carga: objDia?.carga, carrera: objDia?.carrera });
   return { franja: franja.id, recetaId: receta.id, ingredientes, hora: franja.horaTexto, etiqueta: franja.etiqueta };
 }
 // Kcal que pone el complemento, frente al objetivo de la comida (mejor un plato que llegue solo)
@@ -178,6 +187,12 @@ function balanceDia(objDia, franjas) {
   return {
     objetivo(idx) {
       const base = objs[idx];
+      // La merienda ligera de antes de entrenar no compensa lo que faltó: para eso está la cena
+      // (y nunca pasa de unas 340 kcal, aunque ese día pida muchos hidratos)
+      if (franjas[idx].ligera) {
+        const f = Math.min(1, 340 / base.kcal);
+        return { kcal: Math.round(base.kcal * f), p: Math.round(base.p * f), c: Math.round(base.c * f), g: Math.round(base.g * f) };
+      }
       const quedan = objs.slice(idx).reduce((s, o) => s + o.kcal, 0);
       const parte = base.kcal / Math.max(quedan, 1);
       const acotar = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -265,6 +280,7 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
   };
 
   const enUso = new Set();
+  let atun = 0;
   const resultado = [];
   for (let d = 0; d < dias; d++) {
     const fecha = sumarDias(inicio, d);
@@ -277,25 +293,27 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
       const obj = balance.objetivo(idx);
       let receta;
       const anterior = resultado[d - 1]?.comidas.find((c) => c.franja === franja.id);
-      if (perfil.sobras && !viaje && franja.tipo === 'comida' && d % 2 === 1 && anterior && !recetaPorId[anterior.recetaId]?.fuera) {
+      if (perfil.sobras && !viaje && franja.tipo === 'comida' && d % 2 === 1 && anterior && !anterior.libre && !recetaPorId[anterior.recetaId]?.fuera) {
         receta = recetaPorId[anterior.recetaId]; // segundo día del táper
       } else {
         const lista = candidatas(perfil, franja, { favoritas, viaje, especial: diaEspecial(objDia) });
         if (lista.length) {
           const errorAjuste = (r) => comidaEscalada(r, franja, objDia, obj).error;
-          const ctx = { franja, usos, proteinasDia, perfil, aleatorio, costeRelativo, enUso, errorAjuste, prefs, favoritas: new Set(favoritas), estilos, carga: !!objDia.carga, carrera: !!objDia.carrera, platanosDia };
+          const ctx = { franja, usos, proteinasDia, perfil, aleatorio, costeRelativo, enUso, errorAjuste, prefs, favoritas: new Set(favoritas), estilos, carga: !!objDia.carga, carrera: !!objDia.carrera, platanosDia, atun };
           receta = lista.map((r) => [r, puntuar(r, ctx)]).sort((a, b) => b[1] - a[1])[0][0];
         }
       }
       if (!receta) continue;
       usos[receta.id] = (usos[receta.id] || 0) + 1;
       if (['comida', 'cena'].includes(franja.tipo)) estilos[estiloDe(receta)] = (estilos[estiloDe(receta)] || 0) + 1;
+      if (['comida', 'cena'].includes(franja.tipo) && conAtun(receta)) atun++;
       const prot = proteinaPrincipal(receta);
       if (prot) proteinasDia.push(prot);
       for (const i of receta.ingredientes) enUso.add(i.a);
       const comida = structuredClone(comidaEscalada(receta, franja, objDia, obj).comida);
       balance.anotar(idx, comida.ingredientes);
       if (comida.ingredientes.some((i) => i.a === 'platano')) platanosDia++;
+      if (esLibre(perfil, fecha, franja.id)) comida.libre = true;
       comidas.push(comida);
     }
     resultado.push({ fecha, entreno, sesion: horario.entreno, consejos: horario.consejos, objetivo: objDia, comidas, ...(viaje ? { viaje: { comida: viaje.comida || [] } } : {}), ...(diaEspecial(objDia) ? { reglasCarrera: REGLAS_CARRERA } : {}) });
@@ -359,9 +377,13 @@ export function opcionFuera(plan, diaIdx, franjaId, perfil, objetivos, proveedor
   return alternativas(plan, diaIdx, franjaId, perfil, objetivos, proveedor, [], fuera).find((o) => recetaPorId[o.comida.recetaId]?.fuera)?.comida || null;
 }
 
+/** ¿Es una de tus comidas libres (perfil.comidasLibres: [{ fecha, franja }])? Sin menú, ni cuentas, ni compra. */
+const esLibre = (perfil, fecha, franja) => !!perfil?.comidasLibres?.some((x) => x.fecha === fecha && x.franja === franja);
+
 export function sustituir(plan, diaIdx, franjaId, comida) {
   const dia = plan.dias[diaIdx];
-  dia.comidas = dia.comidas.map((c) => (c.franja === franjaId ? comida : c));
+  // Si cambias una comida libre por un plato, ese plato manda (no vuelve a quedar libre al recalcular)
+  dia.comidas = dia.comidas.map((c) => (c.franja === franjaId ? { ...comida, ...(c.libre || c.conPlato ? { conPlato: true } : {}) } : c));
 }
 
 /** Añade las comidas que falten en el plan (p. ej. un desayuno que no se pudo elegir). Devuelve cuántas. */
@@ -409,6 +431,8 @@ export function reescalarPlan(plan, perfil, objetivos, proveedor = null, desde =
         const comida = crearComida(receta, franja, objDia, balance.objetivo(idx), p);
         balance.anotar(idx, comida.ingredientes);
         // Si esa comida es fuera, se recuerda el plato de casa para poder volver a él
+        if (porFranja[franja.id].conPlato) comida.conPlato = true;
+        else if (esLibre(perfil, dia.fecha, franja.id)) comida.libre = true;
         if (porFranja[franja.id].enCasa) comida.enCasa = porFranja[franja.id].enCasa;
         if (dia.libre?.franja === franja.id) {
           // La comida libre: el plato de base más el margen ahorrado (no va a la compra; comes lo que quieras)

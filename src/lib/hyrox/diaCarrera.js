@@ -5,7 +5,7 @@ import { estimarCarrera, estrategia, nutricionDiaCarrera } from './carrera.js';
 import { aMin, aHora } from '../horario.js';
 import { hms } from './ritmos.js';
 
-const sinCafeinaDe = (perfil) => (perfil?.condiciones || []).includes('hipertension') || perfil?.estres === 'alto';
+const sinCafeinaDe = (perfil) => perfil?.cafeina === false || (perfil?.condiciones || []).includes('hipertension') || perfil?.estres === 'alto';
 const lineasDe = (s, titulo) => s.bloques?.find((b) => b.titulo === titulo)?.lineas || [];
 
 /** Plan del día para una fecha con carrera (o null). */

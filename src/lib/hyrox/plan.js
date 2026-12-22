@@ -1,6 +1,7 @@
 // Plan HYROX periodizado hasta la fecha de carrera, con ajuste automático según tus registros.
 import { construirSesion, TIPOS, kcalSesionHyrox, lineaPulso } from './sesiones.js';
 import { ritmos, hms, mmss } from './ritmos.js';
+import { enPuente, sesionesPuente } from './puente.js';
 import { sumarDias } from '../planificador.js';
 import { EJERCICIOS } from '../../data/hyrox.js';
 
@@ -289,6 +290,11 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       const hora = config.masCarrera.hora || config.hora || '18:00';
       semana.sesiones.push({ id, semana: w, fase, fecha: movida(id) || fecha, fechaOriginal: fecha, hora, ...construirSesion({ tipo: 'rodaje', fase, p, factor, semana: w, config, perfil, rit, extra: true }), titulo: hora >= '14:00' ? 'Rodaje suave de tarde' : 'Rodaje suave' });
     }
+    // Entrenos propios por fechas (hasta empezar en el box): esos días mandan sobre el plan
+    if (config.puente) {
+      semana.sesiones = semana.sesiones.filter((s) => s.tipo === 'carrera' || !enPuente(config, s.fechaOriginal));
+      semana.sesiones.push(...sesionesPuente({ config, lunes, domingo, w, fase, rit, movida }));
+    }
     semana.sesiones.sort(porFechaYHora);
     semana.volumen = semana.sesiones.reduce((s, x) => s + x.duracion, 0);
     semanas.push(semana);
@@ -401,7 +407,8 @@ function sesionCarrera(ev, km, rit, perfil = null) {
     'De 30 a 15 min antes: medio plátano o un gel y unos sorbos de agua',
     ...(geles.length ? [`Durante: ${geles.length === 1 ? 'un gel' : `${geles.length} geles`} en el km ${geles.join(' y ')} (cada ~40 min), siempre con agua`] : []),
     'Bebe un poco en cada avituallamiento, sobre todo si hace calor',
-  ] : ['Desayuno ligero 2 h antes (tostada con mermelada o un plátano) y agua'];
+  ] : h >= 14 ? ['Come 3-4 h antes: pasta o arroz con poca grasa y poca fibra', 'Hora y media antes, una tostada con miel o un plátano, y agua']
+    : ['Desayuno ligero 2 h antes (tostada con mermelada o un plátano) y agua'];
   return {
     tipo: 'popular', titulo: ev.nombre || KM_NOMBRE(km), emoji: '🏁', color: 'primario', rpe: 8,
     duracion: Math.round(seg / 60), distancia: km,
@@ -524,7 +531,7 @@ function aplicarAgenda(semanas, agenda, { config, perfil, rit, cargasExtra }) {
       const nombreEv = (ev.nombre || KM_NOMBRE(km)).toLowerCase();
       for (const w of semanas) {
         w.sesiones = w.sesiones.map((s) => {
-          if (s.tipo === 'carrera' || antes(s) !== 2) return s;
+          if (s.tipo === 'carrera' || s.fija || antes(s) !== 2) return s;
           if (s.ejercicios?.length) return ligera(s, `Antes de tu ${nombreEv}: una serie menos y un 70 % del peso. Nada de pierna pesada.`);
           return rodajeSuave(s, {
             dur: 30, titulo: 'Rodaje suave antes de tu carrera',
@@ -533,12 +540,13 @@ function aplicarAgenda(semanas, agenda, { config, perfil, rit, cargasExtra }) {
           }, rit);
         });
       }
-      quitar((s) => antes(s) >= 0 && antes(s) <= 1);
+      quitar((s) => antes(s) === 0 || (antes(s) === 1 && !s.fija));
       // Después, sin prisa: el día siguiente la fuerza va ligera y el largo de dos días después se queda en 45 min
       // suaves (con el 10 km del jueves 31, el viernes salían pierna pesada y torso, y el sábado 75 min)
       for (const w of semanas) {
         w.sesiones = w.sesiones.map((s) => {
           const d = -antes(s);
+          if (s.fija) return s;
           if (d === 1 && s.tipo === 'crossfit') return { ...s, titulo: 'CrossFit suave', rpe: 6, notas: [`Ayer corriste tu ${nombreEv}: escala pesos al 60-70 % y el WOD sin ir a tope.`, ...(s.notas || [])] };
           if (d === 1 && s.ejercicios?.length && s.tipo === 'fuerza') return ligera(s, `Ayer corriste tu ${nombreEv}: una serie menos, un 70 % del peso y nada de saltos.`, true);
           if ((d === 1 || d === 2) && RUN_FUERTE.includes(s.tipo)) {

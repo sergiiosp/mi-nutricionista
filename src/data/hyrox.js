@@ -107,6 +107,7 @@ export const NIVELES = {
 // Ejercicios de fuerza y accesorios con técnica breve
 export const EJERCICIOS = {
   sentadilla: { grupo: 'pierna', nombre: 'Sentadilla con barra', emoji: '🏋️', tecnica: 'Pies a la anchura de hombros, baja por debajo de la paralela con la espalda neutra y empuja el suelo al subir.' },
+  sentadilla_frontal: { grupo: 'pierna', nombre: 'Sentadilla frontal', emoji: '🏋️', tecnica: 'Barra apoyada en los hombros con los codos altos; baja con el tronco recto y empuja el suelo al subir.' },
   pmr: { grupo: 'pierna', nombre: 'Peso muerto rumano', emoji: '🏋️', tecnica: 'Rodillas algo flexionadas, lleva la cadera atrás con la barra pegada a las piernas hasta notar los isquios.', espalda: 'hipthrust' },
   hipthrust: { grupo: 'pierna', nombre: 'Hip thrust', emoji: '🍑', tecnica: 'Espalda alta en un banco, empuja la cadera arriba apretando glúteos 1 s.' },
   zancadas: { grupo: 'pierna', nombre: 'Zancadas con mancuernas', emoji: '🦵', tecnica: 'Paso largo, rodilla de atrás casi al suelo, tronco recto.', rodilla: 'puente' },

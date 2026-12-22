@@ -46,6 +46,7 @@ export function calcularAvisos(e, prefs = prefsAvisos(), ahora = Date.now()) {
     if (prefs.comidas && dia) {
       for (const c of dia.comidas) {
         if (!c.hora || regs.some((r) => r.franja === c.franja) || e.saltadas[`${fecha}|${c.franja}`]) continue;
+        if (c.libre === true) continue; // comida libre de fiesta: sin recordatorios
         const receta = recetaPorId[c.recetaId];
         const aviso = { t: t(fecha, c.hora), titulo: `${EMOJIS[c.franja] || '🍽️'} ${nombreFranja(c)} · ${c.hora}`, cuerpo: receta ? `Toca: ${receta.nombre}` : 'Hora de comer', url: '#hoy', etiqueta: `comida-${fecha}-${c.franja}`, franja: c };
         comidas.push(aviso);
@@ -100,7 +101,7 @@ export function calcularAvisos(e, prefs = prefsAvisos(), ahora = Date.now()) {
       // Carreras de tu agenda: la víspera y el desayuno del día
       for (const ev of e.agenda?.eventos || []) {
         if (ev.fecha === sumarDias(fecha, 1)) lista.push({ t: t(fecha, '20:00'), titulo: `🏁 Mañana: ${ev.nombre || 'tu carrera'}`, cuerpo: `Sales a las ${ev.hora || '09:00'}. Cena pronto y con hidratos, deja la ropa y el dorsal preparados y desayuna lo de siempre.`, url: '#entreno', etiqueta: `carrera-vispera-${ev.id}` });
-        if (ev.fecha === fecha) lista.push({ t: t(fecha, ev.hora || '09:00') - 150 * MIN, titulo: '🏁 Desayuno de carrera', cuerpo: 'Ahora: hidratos fáciles (tostadas con mermelada, plátano) y agua. Nada nuevo hoy.', url: '#hoy', etiqueta: `carrera-desayuno-${ev.id}` });
+        if (ev.fecha === fecha && (ev.hora || '09:00') < '14:00') lista.push({ t: t(fecha, ev.hora || '09:00') - 150 * MIN, titulo: '🏁 Desayuno de carrera', cuerpo: 'Ahora: hidratos fáciles (tostadas con mermelada, plátano) y agua. Nada nuevo hoy.', url: '#hoy', etiqueta: `carrera-desayuno-${ev.id}` });
       }
       // Hoy: si ni con lo que queda del menú llegas a la proteína, un aviso antes de dormir
       if (i === 0 && dia) {

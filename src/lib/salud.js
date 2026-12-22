@@ -101,7 +101,7 @@ export function recomendaciones(perfil, objetivos) {
       });
     }
     const exigenteEntreno = ['fuerza', 'mixto', 'resistencia'].includes(clase) && perfil.intensidad !== 'suave';
-    if (exigenteEntreno && !c.includes('hipertension') && perfil.estres !== 'alto' && !perfil.medicacion) {
+    if (exigenteEntreno && perfil.cafeina !== false && !c.includes('hipertension') && perfil.estres !== 'alto' && !perfil.medicacion) {
       const mg = Math.min(300, Math.round((3 * peso) / 25) * 25);
       suplementos.push({
         id: 'cafeina', emoji: '☕', nombre: 'Cafeína antes de entrenar', evidencia: 'alta',
@@ -111,6 +111,15 @@ export function recomendaciones(perfil, objetivos) {
           ? `Entrenas por la tarde-noche: la cafeína tarda unas 8 h en irse. Si duermes peor, sáltatela (nada a partir de las ${restarHoras(dormir, 8)}).`
           : `No pases de 400 mg al día en total y nada a partir de las ${restarHoras(dormir, 8)}.`,
         recordatorio: entrenoTarde ? null : { preEntreno: true, texto: `Café / cafeína ${mg} mg` },
+      });
+    }
+    if (perfil.matcha) {
+      suplementos.push({
+        id: 'matcha', emoji: '🍵', nombre: 'Matcha', evidencia: 'moderada',
+        dosis: '1 taza (unos 2 g)', momento: 'Con el desayuno.',
+        porque: 'Tu alternativa al café: lleva algo de cafeína, pero menos que varios cafés.',
+        precauciones: `También tiene cafeína: nada a partir de las ${restarHoras(dormir, 8)}. Si te sienta mal al estómago, déjalo.`,
+        recordatorio: { franja: 'desayuno', texto: 'Matcha' },
       });
     }
     const exigente = (objetivos.gKg >= 1.8 && clase && clase !== 'ligero') || vegetariana;
@@ -202,6 +211,7 @@ export function recomendaciones(perfil, objetivos) {
 // Por qué se toma a esa hora, en una línea (para la línea de tiempo de Hoy)
 const BREVE = {
   creatina: 'Cada día, también en descanso: cuenta la constancia',
+  matcha: 'En lugar del café',
   cafeina: 'Hace efecto en unos 45 min',
   b12: 'Imprescindible si no comes carne',
   magnesio: 'Puede ayudarte a descansar mejor',
@@ -218,6 +228,8 @@ export function recordatoriosDia(recs, franjas, sesion) {
       if (!f) continue; // día sin menú
       lista.push({ id: s.id, hora: f.horaTexto, texto: r.texto, emoji: s.emoji, porque: BREVE[s.id] });
     } else if (r.preEntreno && sesion) {
+      // La cafeína tarda unas 8 h en irse: si ese día entrenas por la tarde, no se recuerda
+      if (s.id === 'cafeina' && aMin(sesion.inicio) >= 16 * 60) continue;
       lista.push({ id: s.id, hora: aHora(aMin(sesion.inicio) - 45), texto: r.texto, emoji: s.emoji, porque: BREVE[s.id] });
     } else if (r.duranteEntreno && sesion) {
       lista.push({ id: s.id, hora: sesion.inicio, texto: r.texto, emoji: s.emoji, durante: true, porque: BREVE[s.id] });

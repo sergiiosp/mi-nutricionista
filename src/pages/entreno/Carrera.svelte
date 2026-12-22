@@ -23,7 +23,7 @@
   const opo = $derived(oportunidades(config, perfil, est, obj));
   const maxGana = $derived(Math.max(1, ...opo.lista.map((x) => x.gana)));
   const corto = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : `${Math.round(s)} s`);
-  const sinCafeina = $derived((perfil.condiciones || []).includes('hipertension') || perfil.estres === 'alto');
+  const sinCafeina = $derived(perfil.cafeina === false || (perfil.condiciones || []).includes('hipertension') || perfil.estres === 'alto');
   const nutri = $derived(nutricionDiaCarrera(perfil, config.horaCarrera || '10:00', est.total / 60, { sinCafeina }));
   const semana = $derived(semanaCarrera(perfil));
   const dias = $derived(plan?.carrera ? Math.round((new Date(`${plan.carrera}T12:00`) - new Date(`${hoyISO()}T12:00`)) / 86400000) : null);

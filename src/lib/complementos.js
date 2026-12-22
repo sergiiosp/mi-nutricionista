@@ -64,11 +64,12 @@ const permitido = (perfil, tiene) => (id) => !tiene.has(id) && alimentoPermitido
  * y el plato se ajusta al resto, para que no los compense con grasa. En la carga y el día de carrera
  * (opciones.carrera), ningún complemento lácteo y pan blanco en vez de integral.
  */
-export function platoCompleto(receta, obj, tipo, perfil, { carga = false, carrera = false } = {}) {
+export function platoCompleto(receta, obj, tipo, perfil, { ligera = false, carga = false, carrera = false } = {}) {
   const ligero = carga || carrera;
   const escala = ligero && ['comida', 'cena'].includes(tipo) ? ESCALA_CARGA : [];
   let { ingredientes } = escalarReceta(receta, obj, ...escala);
-  if (!HIDRATOS[tipo] || !perfil) return ingredientes;
+  // Merienda ligera antes de entrenar: el plato solo, sin fruta ni tortitas al lado (menos fibra)
+  if (!HIDRATOS[tipo] || !perfil || ligera) return ingredientes;
   const tiene = new Set(ingredientes.map((i) => i.a));
   const sinLacteo = (id) => !ligero || alimento(id)?.dieta !== 'lacteo';
   const vale = (id) => permitido(perfil, tiene)(id) && sinLacteo(id);

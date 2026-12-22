@@ -1,5 +1,5 @@
 // Prueba del 13 y 14-dic: CrossFit lunes, martes y jueves y Hyrox prep miércoles y viernes a las 18:30, largo el
-// sábado y vuelta al trabajo el 19-ene y, del buzón, pimiento verde en vez de rojo, la ternera oriental favorita, manzana y pera peladas y
+// sábado y vuelta al trabajo el 25-ene y, del buzón, pimiento verde en vez de rojo, la ternera oriental favorita, manzana y pera peladas y
 // como mucho un plátano al día.
 const REAL = Date;
 const ahora = '2026-12-13T09:00:00';
@@ -54,10 +54,10 @@ ok(desc && desc.sesiones.filter((s) => s.tipo === 'crossfit').every((s) => s.rpe
 const pre = plan.sesiones.filter((s) => s.fecha === '2026-12-30' || s.fecha === '2026-12-31');
 ok(pre.every((s) => s.tipo === 'popular'), 'La víspera y el día del 10 km, nada más que la carrera');
 
-// Vuelta al trabajo el 19-ene
+// Vuelta al trabajo el 25-ene
 const { trabajo2027 } = await import('../src/lib/acciones.js');
 trabajo2027();
-ok(get(estado).perfil.trabajo === 'no', 'Antes del 19-ene sigue sin horario de trabajo');
+ok(get(estado).perfil.trabajo === 'no', 'Antes del 25-ene sigue sin horario de trabajo');
 
 // Fruta y pimiento
 fruta2026();

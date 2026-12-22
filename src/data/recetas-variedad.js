@@ -459,4 +459,56 @@ export const RECETAS_VARIEDAD = [
       'Unta las tortitas con el queso batido y pon encima el salmón ahumado y un poco de pimienta.',
     ],
   },
+  // ── Atún de lata y merienda antes de entrenar (Sergio, 22-dic) ─────────────
+  {
+    id: 'tostadas-miel-pavo', emoji: '🍯', estilo: 'dulce',
+    nombre: 'Tostadas con miel y pavo',
+    tipos: ['snack'], tiempo: 4,
+    ingredientes: [
+      { a: 'pan_blanco', g: 60, rol: 'C' },
+      { a: 'miel', g: 15, rol: 'C' },
+      { a: 'pavo_fiambre', g: 50, rol: 'P' },
+    ],
+    pasos: ['Tuesta el pan.', 'Úntalo con la miel (o mermelada) y acompáñalo con el pavo.'],
+  },
+  {
+    id: 'batido-avena-whey-frutos', emoji: '🥤', estilo: 'dulce',
+    nombre: 'Batido de avena, proteína y frutos rojos',
+    tipos: ['snack'], tiempo: 3,
+    ingredientes: [
+      { a: 'bebida_avena', g: 250, rol: 'C' },
+      { a: 'avena', g: 25, rol: 'C' },
+      { a: 'proteina_whey', g: 15, rol: 'P' },
+      { a: 'frutos_rojos_congelados', g: 50 },
+      { a: 'miel', g: 10, rol: 'C' },
+    ],
+    pasos: ['Bátelo todo 30 segundos hasta que la avena quede fina.', 'Si te lo llevas, en un bote cerrado y en la nevera.'],
+  },
+  {
+    id: 'arroz-atun-maiz', emoji: '🍚', estilo: 'casero',
+    nombre: 'Arroz con atún, maíz y huevo',
+    tipos: ['comida', 'cena'], tiempo: 15, batch: true,
+    ingredientes: [
+      { a: 'arroz', g: 80, rol: 'C' },
+      { a: 'atun_natural', g: 110, rol: 'P' },
+      { a: 'huevo', g: 60, rol: 'P' },
+      { a: 'maiz', g: 50 },
+      { a: 'aceite', g: 8, rol: 'G' },
+    ],
+    especias: ['sal'],
+    pasos: ['Cuece el arroz según el paquete y el huevo 10 minutos.', 'Escurre el atún y el maíz.', 'Mézclalo todo con el huevo troceado y el aceite. Frío o templado, aguanta bien de táper.'],
+  },
+  {
+    id: 'patata-rellena-atun', emoji: '🥔', estilo: 'casero',
+    nombre: 'Patatas rellenas de atún y queso',
+    tipos: ['cena'], tiempo: 18,
+    ingredientes: [
+      { a: 'patata', g: 350, rol: 'C' },
+      { a: 'atun_natural', g: 120, rol: 'P' },
+      { a: 'tomate_frito', g: 60 },
+      { a: 'queso_rallado', g: 20, rol: 'G' },
+    ],
+    especias: ['oregano'],
+    pasos: ['Pincha las patatas y hazlas en el microondas 8-10 minutos, dándoles la vuelta a la mitad.', 'Ábrelas, aplasta un poco la carne y mézclala con el atún escurrido y el tomate.', 'Pon el queso por encima y gratina en la air fryer 4 minutos a 200 °C.'],
+  },
 ];

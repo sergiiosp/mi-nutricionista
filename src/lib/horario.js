@@ -150,8 +150,21 @@ export function horarioDia(perfil, entreno, sesionDia = null, { sinRecena = fals
     // Más hidratos alrededor del entreno y menos grasa justo antes (se digiere mejor), según lo que toque:
     // series y carrera tiran de glucógeno; la fuerza pide más proteína después; lo suave, casi nada
     const ajuste = AJUSTE_SESION[CLASE_SESION[sesionDia?.tipo]] || AJUSTE_SESION.normal;
+    // Merienda ligera (perfil.preLigera) si cae a menos de hora y media del entreno: unas 300-350 kcal fáciles de
+    // digerir; lo que se quita pasa a la comida y a la cena
+    const ligera = perfil.preLigera && pre?.tipo === 'snack' && ini - pre.hora <= 90 ? pre : null;
+    if (ligera) {
+      ligera.ligera = true;
+      const nuevo = { p: 0.08, c: 0.135, g: 0.04 };
+      const otras = franjas.filter((f) => ['comida', 'cena'].includes(f.id));
+      for (const k of ['p', 'c', 'g']) {
+        const sobra = Math.max(0, ligera.pctM[k] - nuevo[k]);
+        ligera.pctM[k] -= sobra;
+        for (const f of otras) f.pctM[k] += sobra / otras.length;
+      }
+    }
     for (const f of franjas) {
-      if (f.id === 'recena') continue;
+      if (f.id === 'recena' || f === ligera) continue;
       const a = f.etiqueta === 'pre' ? ajuste.pre : f.etiqueta === 'post' ? ajuste.post : ajuste.resto;
       for (const k of ['p', 'c', 'g']) f.pctM[k] *= a[k] ?? 1;
     }

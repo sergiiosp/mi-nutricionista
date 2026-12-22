@@ -113,6 +113,7 @@
   const horaEntreno = $derived(entrenoHoy ? (sesionesHoy.find((s) => !['carrera', 'recuperacion', 'caminar'].includes(s.tipo))?.hora || sesion?.inicio || null) : null);
   function porQue(c) {
     if (c.situacion === 'sobra') return 'Hoy no hace falta: el día ya cuadra sin ella';
+    if (c.libre === true) return 'Comida libre: disfruta, sin cuentas';
     if (c.libre) return `Margen de ~${entero(macrosComida(c.ingredientes).kcal)} kcal: come lo que te apetezca`;
     if (c.franja === 'recena') return 'Caseína: proteína lenta mientras duermes';
     if (d.dia?.viaje) return 'De viaje: fácil de encontrar fuera de casa';
@@ -174,7 +175,7 @@
       <button class="k-aro" aria-label="Ver lo que llevas hoy" onclick={() => alternar('comida')}><Anillos anillos={[{ valor: d.consumido.kcal, meta: d.objetivo.kcal, color: 'var(--texto)' }]} tam={104} grosor={10} /><IconoRelleno n="llama" tam={26} /></button>
     </div>
     <!-- Dos páginas que se deslizan: los macros y, al lado, el entreno y la recuperación -->
-    <div class="paginas" bind:this={paginas} onscroll={() => (pagina = Math.round(paginas.scrollLeft / paginas.clientWidth))}>
+    <div class="paginas" bind:this={paginas} onscroll={() => paginas && (pagina = Math.round(paginas.scrollLeft / paginas.clientWidth))}>
       <div class="pagina macros-3">
         {#each [['Proteína', 'p', 'var(--coral)', 'proteina'], ['Hidratos', 'c', 'var(--amarillo)', 'hidratos'], ['Grasa', 'g', 'var(--azul)', 'grasa']] as [n, k, c, ic] (k)}
           <button class="macro-c" onclick={() => alternar('comida')}>

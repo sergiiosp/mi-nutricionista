@@ -137,8 +137,7 @@ export function quitarDeCompra(id) {
 }
 
 /** El menú desde hoy sin esos alimentos: lo que quede por comer y los lleve se cambia por algo con los mismos macros. */
-function sinAlimentos(e, ids) {
-  const hoy = hoyISO();
+function sinAlimentos(e, ids, hoy = hoyISO()) {
   const fuera = [...(e.perfil.noMeGusta || []), ...Object.keys(e.compra?.quitados || {}), ...ids];
   const perfil = { ...e.perfil, noMeGusta: fuera };
   const objetivos = calcularObjetivos(e.perfil);
@@ -641,11 +640,50 @@ export function despertar2026() {
   });
 }
 
-// Vuelta al trabajo el lunes 19-ene-2027, de 9:00 a 17:15 (lo dijo el 14-dic): desde ese día el menú cuenta con la
+// Hasta el box (Sergio, 22-dic): empieza CrossFit el 6-ene (la primera clase, el jueves 7), así que hasta entonces
+// hace entrenos tipo CrossFit en su gimnasio (lib/hyrox/puente.js). Comidas de Navidad libres, el 10 km por la
+// tarde, matcha en vez de café, merienda ligera antes de entrenar y atún dos veces por semana como único pescado
+const PESCADOS = ['salmon', 'salmon_ahumado', 'merluza', 'langostino'];
+export function navidad2026() {
+  const e = get(estado);
+  if (!e.perfil || e.migraciones?.navidad2026) return;
+  actualizar((x) => {
+    const c = x.hyrox?.config;
+    if (c?.crossfit?.desde === '2026-12-14') {
+      x.hyrox.config = {
+        ...c, puente: { desde: '2026-12-14', hasta: '2027-01-06' },
+        crossfit: { ...c.crossfit, desde: '2027-01-04' },
+        ...(c.hyroxPrep ? { hyroxPrep: { ...c.hyroxPrep, desde: '2027-01-04' } } : {}),
+      };
+    }
+    const evs = x.agenda?.eventos || [];
+    if (evs.some((ev) => ev.id === DIEZ_K.id && ev.hora === '09:00')) x.agenda.eventos = evs.map((ev) => (ev.id === DIEZ_K.id ? { ...ev, hora: '18:00' } : ev));
+    x.perfil = {
+      ...x.perfil, horaEntreno: '18:30', cafeina: false, matcha: true, preLigera: true, atunSemana: 2,
+      preferidasPre: ['tostadas-miel-pavo', 'batido-avena-whey-frutos'],
+      noMeGusta: [...new Set([...(x.perfil.noMeGusta || []), ...PESCADOS])],
+      comidasLibres: [['2026-12-24', 'cena'], ['2026-12-25', 'comida'], ['2026-12-31', 'cena'], ['2027-01-01', 'comida'], ['2027-01-05', 'cena'], ['2027-01-06', 'comida']].map(([fecha, franja]) => ({ fecha, franja })),
+    };
+    x.migraciones = { ...x.migraciones, navidad2026: true };
+  });
+  if (!get(estado).plan) return;
+  // El menú ya hecho, desde mañana (el de hoy no se toca): sin ese pescado y con sus meriendas de antes de entrenar
+  const manana = sumarDias(hoyISO(), 1);
+  reajustarPlan();
+  const cambio = sinAlimentos(get(estado), PESCADOS, manana);
+  if (cambio.n) actualizar((x) => { x.plan = cambio.plan; });
+  let n = 0;
+  get(estado).plan.dias.forEach((d, i) => {
+    const c = d.fecha >= manana && d.comidas.find((y) => y.franja === 'merienda' && y.etiqueta === 'pre' && !y.libre);
+    if (c && ponerEnMenu(i, 'merienda', get(estado).perfil.preferidasPre[n % 2])) n++;
+  });
+}
+
+// Vuelta al trabajo el lunes 25-ene-2027, de 9:00 a 17:15 (iba a ser el 19; lo cambió el 22-dic): desde ese día el menú cuenta con la
 // jornada (comida a mediodía, merienda antes de entrenar a las 18:30). Una sola vez, ese día o después
 export function trabajo2027() {
   const e = get(estado);
-  if (hoyISO() < '2027-01-19' || !e.perfil || e.migraciones?.trabajo2027) return;
+  if (hoyISO() < '2027-01-25' || !e.perfil || e.migraciones?.trabajo2027) return;
   actualizar((x) => {
     const antes = x.perfil.trabajoAntes || {};
     const trabajo = antes.trabajo && antes.trabajo !== 'no' ? antes.trabajo : 'sentado';

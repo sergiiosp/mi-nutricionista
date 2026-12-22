@@ -21,9 +21,9 @@
   const NOMBRES = { desayuno: 'Desayuno', media: 'Media mañana', comida: 'Comida', merienda: 'Merienda', cena: 'Cena', recena: 'Antes de dormir' };
   const nombreFranja = (c) => (['media', 'merienda'].includes(c.franja) && c.hora ? (c.hora < '14:00' ? 'Media mañana' : 'Merienda') : NOMBRES[c.franja]);
   const nota = (d, c) => {
-    if (c.franja !== 'comida' || !$estado.perfil.sobras) return '';
-    if (plan.dias[d - 1]?.comidas.find((x) => x.franja === 'comida')?.recetaId === c.recetaId) return 'táper de ayer';
-    if (plan.dias[d + 1]?.comidas.find((x) => x.franja === 'comida')?.recetaId === c.recetaId) return 'haz ración doble';
+    if (c.franja !== 'comida' || c.libre || !$estado.perfil.sobras) return '';
+    if (plan.dias[d - 1]?.comidas.find((x) => x.franja === 'comida' && !x.libre)?.recetaId === c.recetaId) return 'táper de ayer';
+    if (plan.dias[d + 1]?.comidas.find((x) => x.franja === 'comida' && !x.libre)?.recetaId === c.recetaId) return 'haz ración doble';
     return '';
   };
 
@@ -76,8 +76,8 @@
             {@const c = d.comidas.find((x) => x.franja === f.franja)}
             {#if c}
               <button class="celda" role="cell" onclick={() => abrirCelda(i, c)}>
-                <span class="c-nombre">{recetaPorId[c.recetaId]?.nombre}</span>
-                <span class="c-kcal cifra">{Math.round(macrosComida(c.ingredientes).kcal)}</span>
+                <span class="c-nombre">{c.libre ? 'Libre' : recetaPorId[c.recetaId]?.nombre}</span>
+                {#if !c.libre}<span class="c-kcal cifra">{Math.round(macrosComida(c.ingredientes).kcal)}</span>{/if}
               </button>
             {:else}<span class="celda vacia-c" role="cell"></span>{/if}
           {/each}
@@ -117,8 +117,8 @@
       </div>
       <div class="tira" aria-label="Platos del día">
         {#each dia.comidas as c (c.franja)}
-          <button class="t-plato" onclick={() => abrir(c)} aria-label="{nombreFranja(c)}: {recetaPorId[c.recetaId]?.nombre}">
-            <FotoReceta receta={recetaPorId[c.recetaId]} alto={68} redondeo={14} />
+          <button class="t-plato" onclick={() => abrir(c)} aria-label="{nombreFranja(c)}: {c.libre ? 'libre' : recetaPorId[c.recetaId]?.nombre}">
+            <FotoReceta receta={c.libre ? null : recetaPorId[c.recetaId]} alto={68} redondeo={14} />
             <small>{c.hora}</small>
           </button>
         {/each}
@@ -134,13 +134,13 @@
         <li>
           <button class="m-fila" onclick={() => abrir(c)}>
             <span class="m-hora cifra">{c.hora}</span>
-            <span class="m-foto"><FotoReceta receta={r} alto={56} redondeo={14} /></span>
+            <span class="m-foto"><FotoReceta receta={c.libre ? null : r} alto={56} redondeo={14} /></span>
             <span class="m-txt">
-              <small>{nombreFranja(c)}{#if c.libre}<i class="m-etq">libre · come lo que quieras</i>{/if}{#if c.etiqueta}<i class="m-etq">{ETQ[c.etiqueta]}</i>{/if}{#if n}<i class="m-etq gris">{n}</i>{/if}</small>
+              <small>{nombreFranja(c)}{#if c.libre}<i class="m-etq">come lo que quieras</i>{/if}{#if c.etiqueta}<i class="m-etq">{ETQ[c.etiqueta]}</i>{/if}{#if n}<i class="m-etq gris">{n}</i>{/if}</small>
               <b>{c.libre ? `${nombreFranja(c)} libre` : r?.nombre}</b>
               {#if !c.libre && textoComplementos(c.ingredientes)}<small class="m-acomp">+ {textoComplementos(c.ingredientes)}</small>{/if}
             </span>
-            <span class="m-kcal cifra">{Math.round(macrosComida(c.ingredientes).kcal)}<small>kcal</small></span>
+            {#if !c.libre}<span class="m-kcal cifra">{Math.round(macrosComida(c.ingredientes).kcal)}<small>kcal</small></span>{/if}
           </button>
           <button class="m-cambiar" aria-label="Cambiar {nombreFranja(c).toLowerCase()}" onclick={() => abrirHoja('alternativas', { diaIdx: sel, franja: c.franja })}><Icono n="shuffle" tam={17} /></button>
         </li>

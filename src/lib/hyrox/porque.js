@@ -101,5 +101,12 @@ const PORQUE = {
   },
 };
 
+const EN_CASA = {
+  corto: 'Fuerza primero, músculo después y un WOD corto',
+  objetivo: 'Ganar músculo y llegar al box con fuerza y con tus marcas apuntadas.',
+  estimulo: 'Un ejercicio pesado con descansos largos, unas series para crecer y un final corto que sube el pulso.',
+  acabar: 'Con 1 o 2 repeticiones guardadas en cada serie y el WOD fuerte pero con buena técnica.',
+};
+
 /** El porqué de una sesión (null si es un entreno registrado sin plan). */
-export const porqueDe = (s) => PORQUE[s?.tipo] || null;
+export const porqueDe = (s) => (s?.enCasa ? EN_CASA : PORQUE[s?.tipo] || null);
