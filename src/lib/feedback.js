@@ -6,7 +6,7 @@ import { actualizar } from '../stores/estado.js';
 import { sumarDias } from './planificador.js';
 import { resumenSemanal } from './logros.js';
 import { recomendacion } from './progreso.js';
-import { recetaPorId } from './planificador.js';
+import { recetaPorId, hoyISO } from './planificador.js';
 import { planDe } from './hyrox/index.js';
 import { estadisticas } from './hyrox/stats.js';
 import { TIPOS } from './hyrox/sesiones.js';
@@ -88,7 +88,7 @@ export function propuestas(e, objetivos, hoy, repaso = {}) {
   else if (sinEnergia) kcal(100, 'Te notas sin energía al entrenar: más hidratos alrededor del entreno suelen arreglarlo.');
   else if (rec.tipo === 'ajuste' && rec.ajuste < 0 && repaso.ropa === 'holgada') {
     // La báscula se para, pero la ropa dice que bajas grasa: no se toca
-  } else if (rec.tipo === 'ajuste') kcal(Math.max(-150, Math.min(150, rec.ajuste)), rec.texto.replace(/ Te propongo[^.]*\./, '').trim() + (rec.ajuste < 0 ? ' Bajo un poco los hidratos.' : ' Así proteges el músculo.'));
+  } else if (rec.tipo === 'ajuste') kcal(Math.max(-150, Math.min(150, rec.ajuste)), rec.texto.replace(/ Te propongo[^.]*\./, '').trim() + (rec.ajuste < 0 ? ' Bajo un poco los hidratos.' : (objetivo === 'ganar' ? ' Con eso tienes con qué construir músculo.' : ' Así proteges el músculo.')));
   else if (sobra && objetivo === 'perder') kcal(-100, 'Te sobra comida: puedes bajar un poco sin pasar hambre.');
   if (repaso.recetasNo?.length) {
     const nombres = repaso.recetasNo.map((id) => recetaPorId[id]?.nombre).filter(Boolean);
@@ -106,7 +106,7 @@ export function aplicarPropuestas(elegidas) {
   actualizar((e) => {
     for (const p of elegidas) {
       const a = p.aplicar;
-      if (a.ajusteKcal) e.perfil.ajusteKcal = (e.perfil.ajusteKcal || 0) + a.ajusteKcal;
+      if (a.ajusteKcal) { e.perfil.ajusteKcal = (e.perfil.ajusteKcal || 0) + a.ajusteKcal; e.perfil.ajusteDesde = hoyISO(); }
       if (a.recetasNo) e.perfil.recetasNo = [...new Set([...(e.perfil.recetasNo || []), ...a.recetasNo])];
       if (a.condicion) e.perfil.condiciones = [...new Set([...(e.perfil.condiciones || []), a.condicion])];
     }

@@ -1,5 +1,5 @@
-// Entrenos propios por fechas (config.puente = { desde, hasta }): hasta empezar en el box, sesiones tipo CrossFit
-// para hacer en el gimnasio, con la fuerza primero. Sustituyen a lo que tocaría en el plan entre esas fechas.
+// Entrenos propios por fechas (config.puente = { desde, hasta }): sesiones tipo CrossFit para
+// hacer en el gimnasio durante las fiestas, con la fuerza primero. Sustituyen a lo que tocaría en el plan entre esas fechas.
 import { ejercicio } from '../../data/hyrox.js';
 import { TIPOS, lineaPulso } from './sesiones.js';
 import { mmss } from './ritmos.js';
@@ -45,7 +45,7 @@ const ENTRENOS = {
     titulo: 'Sentadilla frontal + WOD', basico: ['sentadilla_frontal', '4 × 6'],
     musculo: [['hipthrust', '3 × 10']], extra: ['Arrastre de trineo: 4 tramos de 20 m'],
     wod: ['12 min a ritmo cómodo, sin ir a tope:', '500 m de remo', '20 swings con kettlebell', '15 subidas al cajón'],
-    nota: 'El jueves es tu primera clase en el box: hoy guarda algo.',
+    nota: 'El jueves empieza la temporada: hoy guarda algo.',
   },
 };
 const RODAJES = { '2026-12-24': 35, '2026-12-25': 35, '2027-01-01': 25 };
@@ -72,7 +72,7 @@ function entreno(x, lesiones) {
     vueltaCalma: ['5 min de estiramientos de lo que más hayas trabajado'],
     notas: [
       ...(x.nota ? [x.nota] : []),
-      'Usa un peso con el que podrías hacer 1 o 2 repeticiones más. Apunta los kilos: con ellos saldrán tus marcas para el box.',
+      'Usa un peso con el que podrías hacer 1 o 2 repeticiones más. Apunta los kilos: con ellos saldrán tus marcas.',
       'Suelta el aire en la parte dura de cada repetición; no lo aguantes apretando.',
       ...(x.wod ? ['Si vas justo de tiempo, quita el WOD y no las pesas.'] : []),
     ],

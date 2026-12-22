@@ -2,6 +2,8 @@
 import { construirSesion, TIPOS, kcalSesionHyrox, lineaPulso } from './sesiones.js';
 import { ritmos, hms, mmss } from './ritmos.js';
 import { enPuente, sesionesPuente } from './puente.js';
+import { sesionesTemporada, puntoTemporada, finTemporada } from './temporada.js';
+import { historialFuerza, marcasFuerza } from './fuerza.js';
 import { sumarDias } from '../planificador.js';
 import { EJERCICIOS } from '../../data/hyrox.js';
 
@@ -10,6 +12,12 @@ export const FASES = {
   construccion: { nombre: 'Construcción', desc: 'Más ritmo, umbral y primeras combinaciones carrera + estación', color: '#a98bff' },
   especifico: { nombre: 'Específico', desc: 'Compromised running y simulacros a ritmo de carrera', color: '#ff5b1f' },
   taper: { nombre: 'Puesta a punto', desc: 'Menos volumen, mantener la chispa y llegar fresco', color: '#3ddc97' },
+  // Temporada de fuerza y músculo (config.temporada)
+  previa: { nombre: 'Preparación', desc: 'Fuerza primero y WOD corto, con las fiestas por medio', color: '#c3dcf7' },
+  contacto: { nombre: 'Toma de contacto', desc: 'Conocer la semana nueva, con menos series', color: '#a5caf2' },
+  volumen: { nombre: 'Volumen', desc: 'Muchas series de 8 a 12 repeticiones para ganar músculo', color: '#7fb0ea' },
+  tamano: { nombre: 'Fuerza y tamaño', desc: 'Más kilos, de 6 a 10 repeticiones', color: '#4b8add' },
+  fuerza: { nombre: 'Fuerza', desc: 'Los básicos pesados, de 5 a 8 repeticiones', color: '#235fb8' },
 };
 
 // Tipos de sesión por fase y número de días disponibles (de lunes a domingo)
@@ -126,15 +134,20 @@ function ajusteSemana(sesionesPrevias, registros, hoy) {
  * config: { inicio, fechaCarrera, categoria, nivel, dias[], hora, material{}, lesiones[], marcas{} }
  */
 export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
-  const { registros = {}, movidas = {}, sinGym = {}, forma = {} } = hyrox;
+  const { registros = {}, movidas = {}, sinGym = {}, forma = {}, pareja = {}, marcas: marcasManuales = {} } = hyrox;
   // Un plan guardado antes de que existieran el enfoque y la exigencia sigue lo que el configurador da por
   // elegido (HYROX + físico, muy exigente), no otra cosa
   const config = { ...hyrox.config, enfoque: hyrox.config.enfoque || 'equilibrado', exigencia: hyrox.config.exigencia || 'muy' };
   const inicio = lunesDe(config.inicio);
   const carrera = config.fechaCarrera && config.fechaCarrera > inicio ? config.fechaCarrera : null;
-  const N = carrera ? Math.min(30, Math.max(2, Math.ceil((diasEntre(inicio, carrera) + 1) / 7))) : 12;
+  const N = carrera ? Math.min(30, Math.max(2, Math.ceil((diasEntre(inicio, carrera) + 1) / 7))) : config.temporada ? Math.ceil((diasEntre(inicio, config.temporada.hasta) + 1) / 7) : 12;
   const taper = carrera ? (N >= 8 ? 2 : 1) : 0;
-  const resto = N - taper;
+  // (sin carrera, las fases de la plantilla son siempre las de 12 semanas; la temporada lleva las suyas)
+  const resto = (carrera ? N : 12) - taper;
+  const finT = finTemporada(config, carrera, lunesDe);
+  const hist = config.temporada ? historialFuerza(registros) : {};
+  const marcas = config.temporada ? marcasFuerza(hist, marcasManuales, hoy) : {};
+  const vistas = config.temporada ? Math.ceil((diasEntre(config.temporada.vista, finT) + 1) / 7) : 0;
   let nBase; let nConst;
   if (resto <= 4) { nBase = 0; nConst = Math.ceil(resto / 2); } else { nBase = Math.round(resto * 0.4); nConst = Math.round(resto * 0.3); }
   const nEsp = resto - nBase - nConst;
@@ -153,9 +166,10 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
   const semanas = [];
   const sesiones = [];
   for (let w = 0; w < N; w++) {
-    const fase = faseDe(w);
+    const punto = config.temporada && sumarDias(inicio, w * 7) <= finT ? puntoTemporada(config, sumarDias(inicio, w * 7)) : null;
+    const fase = punto ? 'construccion' : faseDe(w);
     const p = largoFase(fase) > 1 ? (w - inicioFase(fase)) / (largoFase(fase) - 1) : 0.5;
-    const deload = fase !== 'taper' && (w + 1) % 4 === 0 && w < resto - 1;
+    const deload = punto ? !!punto.suave : fase !== 'taper' && (w + 1) % 4 === 0 && w < resto - 1;
     const previas = w > 0 ? semanas[w - 1].sesiones : [];
     const ajuste = w > 0 ? ajusteSemana(previas, registros, hoy) : { factor: 1, motivo: null };
     const factor = (deload ? 0.7 : 1) * ajuste.factor * (fase === 'taper' && w === N - 2 ? 0.7 : 1);
@@ -210,7 +224,8 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       tipos = [...prep.map((_, i) => (i === 0 ? 'series' : 'prep2')), 'largo'];
     }
 
-    const semana = { w, fase, deload, ajuste, lunes, sesiones: [] };
+    const semana = { w, fase: punto?.fase || fase, deload, ajuste: punto && ajuste.factor > 1 ? { factor: 1, motivo: null } : ajuste, lunes, sesiones: [] };
+    if (punto) { semana.n = Math.round(diasEntre(config.temporada.vista, lunes) / 7) + 1; semana.de = vistas; }
     let nFuerza = 0;
     let nTorso = 0;
     const pierna = config.enfoque === 'equilibrado' && dias.length >= 3;
@@ -295,6 +310,14 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
       semana.sesiones = semana.sesiones.filter((s) => s.tipo === 'carrera' || !enPuente(config, s.fechaOriginal));
       semana.sesiones.push(...sesionesPuente({ config, lunes, domingo, w, fase, rit, movida }));
     }
+    // Temporada de fuerza y músculo en el gimnasio: sus días mandan sobre la plantilla
+    if (config.temporada) {
+      semana.sesiones = semana.sesiones.filter((s) => s.tipo === 'carrera' || s.fechaOriginal < config.temporada.desde || s.fechaOriginal > finT);
+      semana.sesiones.push(...sesionesTemporada({
+        config, perfil, rit, marcas, hist, parejas: pareja, movida, hasta: finT, menos: ajuste.factor < 1,
+        sinGym: (id, fecha) => (id in sinGym ? !!sinGym[id] : diasSinGym.has(fecha)),
+      }, { lunes, w }));
+    }
     semana.sesiones.sort(porFechaYHora);
     semana.volumen = semana.sesiones.reduce((s, x) => s + x.duracion, 0);
     semanas.push(semana);
@@ -378,7 +401,7 @@ export function generarPlanHyrox(hyrox, perfil, hoy, agenda = null) {
   for (const s of sesiones) (porFecha[s.fecha] ||= []).push(s);
   const diasCarga = [...new Set([...(carrera ? [sumarDias(carrera, -2), sumarDias(carrera, -1)] : []), ...cargasExtra])];
   const fin = sumarDias(inicio, N * 7 - 1);
-  return { inicio, carrera, N, fin, semanas, sesiones, porFecha, diasCarga, ritmos: ritmos(config, perfil) };
+  return { inicio, carrera, N, fin, marcas, semanas, sesiones, porFecha, diasCarga, ritmos: ritmos(config, perfil) };
 }
 
 const KM_NOMBRE = (km) => (km >= 40 ? 'Maratón' : km >= 20 ? 'Media maratón' : km >= 14 ? `${Math.round(km)} km` : km >= 9 ? '10 km' : `${Math.round(km)} km`);

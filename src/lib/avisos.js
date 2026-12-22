@@ -11,16 +11,7 @@ import { tocaRepaso } from './feedback.js';
 export function avisosPendientes(e, hoy, nubeActiva = false) {
   if (!e?.perfil) return [];
   const vistas = e.propuestasVistas || {};
-  const agenda = e.agenda || { eventos: [], viajes: [] };
   const l = [];
-
-  // Propuesta de la semana de la media (PropuestaSemana)
-  const semanaMedia = agenda.eventos.some((x) => x.fecha === '2026-10-25') || agenda.viajes.some((v) => v.desde <= '2026-10-24' && v.hasta >= '2026-10-22');
-  if (hoy <= '2026-10-25' && !semanaMedia && !vistas['media-2026-10-25']) l.push({ id: 'semana', texto: 'Ajustar la semana de la media' });
-
-  // Plan HYROX tras la media (PropuestaHyrox)
-  const jaen = agenda.viajes.some((v) => v.desde <= '2026-11-07' && v.hasta >= '2026-11-04');
-  if (e.hyrox?.config && hoy < '2026-11-04' && !jaen && !vistas['hyrox-tras-media-2026']) l.push({ id: 'hyrox', texto: 'Plan HYROX tras la media' });
 
   // Suelo pélvico (PropuestaSuelo)
   if (!e.perfil.sueloPelvico && !vistas['suelo-pelvico']) l.push({ id: 'suelo', texto: 'Rutina de suelo pélvico' });

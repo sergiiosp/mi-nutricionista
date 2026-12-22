@@ -1,8 +1,6 @@
 <script>
   // Hoja de la campana: propuestas y avisos pendientes, fuera de Hoy para que Hoy quede limpio (como en Cal AI).
   // Cada tarjeta decide si se muestra; abajo, siempre, la explicación de tu semana.
-  import PropuestaSemana from './PropuestaSemana.svelte';
-  import PropuestaHyrox from './PropuestaHyrox.svelte';
   import PropuestaSuelo from './PropuestaSuelo.svelte';
   import AvisoCopia from './AvisoCopia.svelte';
   import AvisoRevision from './AvisoRevision.svelte';
@@ -35,8 +33,6 @@
       <Icono n="chevron-right" tam={18} />
     </button>
   {/if}
-  <PropuestaSemana />
-  <PropuestaHyrox />
   <PropuestaSuelo />
   <AvisoCopia />
   <AvisoRevision />

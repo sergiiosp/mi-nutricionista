@@ -7,7 +7,7 @@
   import { estadisticas } from '../../lib/hyrox/stats.js';
   import { FASES } from '../../lib/hyrox/plan.js';
   import { ESTACIONES, TIEMPOS_BASE, NIVELES } from '../../data/hyrox.js';
-  import { hoyISO } from '../../lib/planificador.js';
+  import { hoyISO, sumarDias } from '../../lib/planificador.js';
   import { mmss, hms } from '../../lib/hyrox/ritmos.js';
   import { fechaCorta, num } from '../../lib/formato.js';
   import Icono from '../../components/Icono.svelte';
@@ -20,6 +20,14 @@
   const ult = $derived(st ? st.semanas.slice(-8) : []);
   const maxCarga = $derived(Math.max(1, ...ult.map((s) => s.carga)));
   const nivel = $derived(NIVELES[$estado.hyrox?.config.nivel] || NIVELES.intermedio);
+
+  // Temporada de fuerza: primero lo que levantas; la HYROX, escondida
+  const temporada = $derived(!!$estado.hyrox?.config?.temporada && !$estado.hyrox.config.fechaCarrera && hoyISO() <= $estado.hyrox.config.temporada.hasta);
+  const kilos = $derived(st ? ult.map((s) => {
+    const fin = sumarDias(s.lunes, 6);
+    return { lunes: s.lunes, fase: s.fase, v: Object.values(st.historial).flat().filter((x) => x.fecha >= s.lunes && x.fecha <= fin).reduce((a, x) => a + x.volumen, 0) };
+  }) : []);
+  const maxKilos = $derived(Math.max(1, ...kilos.map((k) => k.v)));
 
   // Gráfica de ritmo de series (más abajo = más rápido)
   const W = 320; const H = 120;
@@ -34,66 +42,7 @@
   const estTests = $derived(estacionesDeTests($estado.tests || []));
 </script>
 
-{#if !st}
-  <div class="tarjeta vacia"><Emoji e="🏋️" tam={56} /><p>Crea tu plan HYROX en Entreno para ver aquí tu evolución.</p><a class="boton" href="#entreno">Ir a Entreno</a></div>
-{:else}
-  <div class="panel dos">
-    <div class="bloque bajo"><span class="b-cab"><Icono n="circle-check" tam={15} grosor={2.2} /> Sesiones</span><b class="b-num cifra">{st.totalSesiones}</b><span class="b-sub">{st.cumplimiento !== null ? `${st.cumplimiento} % del plan cumplido` : 'registradas'}</span></div>
-    <div class="bloque bajo"><span class="b-cab"><Icono n="route" tam={15} grosor={2.2} /> Carrera</span><b class="b-num cifra">{st.totalKm} km</b><span class="b-sub">{num(st.totalHoras, 1)} horas en total</span></div>
-  </div>
-
-  <div class="tarjeta">
-    <b>Carga semanal</b>
-    {#if ult.some((s) => s.carga > 0)}
-    <div class="barras" style="--n:{Math.max(4, ult.length)}">
-      {#each ult as s (s.w)}
-        <div class="col">
-          <div class="zona"><div class="barra" style="height:{(s.carga / maxCarga) * 100}%;background:{FASES[s.fase].color}"></div></div>
-          <small>S{s.w + 1}</small>
-          <small class="h">{s.hechas}/{s.previstas}</small>
-        </div>
-      {/each}
-    </div>
-    <p class="pie-nota">Carga = minutos × esfuerzo percibido (RPE). Debajo, sesiones hechas sobre previstas.</p>
-    {:else}
-    <p class="pie-nota">Cuando registres tus sesiones verás aquí cuánto has entrenado cada semana.</p>
-    {/if}
-  </div>
-
-  <h2 class="seccion"><Icono n="medal" tam={20} /> Récords</h2>
-  {@const recs = [
-    { n: 'Simulacro', v: st.records.mejorSimulacro ? hms(st.records.mejorSimulacro.tiempo) : null, sub: 'mejor completo', falta: 'tiempo de un simulacro' },
-    { n: 'Series', v: st.records.mejorSerie ? mmss(st.records.mejorSerie) : null, sub: 'min/km más rápido', falta: 'ritmo en las series' },
-    { n: 'Sentadilla', v: st.records.maxSentadilla ? `${st.records.maxSentadilla} kg` : null, sub: 'máximo', falta: 'kilos en una sesión de pierna' },
-  ]}
-  {#if recs.some((x) => x.v)}
-    <div class="panel" style="grid-template-columns: repeat({recs.filter((x) => x.v).length}, minmax(0, 1fr))">
-      {#each recs.filter((x) => x.v) as x (x.n)}
-        <div class="bloque bajo"><span class="b-cab">{x.n}</span><b class="b-num b-texto cifra">{x.v}</b><span class="b-sub">{x.sub}</span></div>
-      {/each}
-    </div>
-  {/if}
-  {#if recs.some((x) => !x.v)}
-    <p class="por-estrenar"><Icono n="target" tam={16} /> <span><b>Por estrenar:</b> {recs.filter((x) => !x.v).map((x) => x.n.toLowerCase()).join(' y ')}. Apunta el {recs.filter((x) => !x.v).map((x) => x.falta).join(' o el ')} al registrar.</span></p>
-  {/if}
-
-  <TusTests />
-
-  <div class="tarjeta">
-    <b>Tus estaciones</b>
-    {#each ESTACIONES as e (e.id)}
-      {@const tiempos = [estTests[e.id], st.records.estaciones[e.id]].filter(Boolean)}
-      {@const t = tiempos.length ? Math.min(...tiempos) : null}
-      {@const ref = TIEMPOS_BASE[e.id] * nivel.k}
-      <div class="est">
-        <span class="n"><Emoji e={e.emoji} tam={22} /> {e.nombre}</span>
-        <div class="pista"><div class="relleno" class:vacio={!t} style="width:{t ? Math.min(100, (ref / t) * 70) : 0}%"></div></div>
-        <span class="t">{t ? mmss(t) : '—'}</span>
-      </div>
-    {/each}
-    <p class="pie-nota">Tu mejor tiempo en simulacros o en tus tests. La barra crece cuanto más rápido vas respecto a la referencia de tu nivel ({mmss(TIEMPOS_BASE.ski * nivel.k)} en SkiErg, por ejemplo).</p>
-  </div>
-
+{#snippet zonas()}
   <h2 class="seccion"><Icono n="dumbbell" tam={22} /> Fuerza por zonas</h2>
   {#if !st.fuerza.grupos.length}
     <div class="tarjeta"><p class="pie-nota sin-margen">Apunta los kilos y repeticiones al registrar tus sesiones de fuerza y torso: aquí verás qué zonas suben y cuál se queda atrás.</p></div>
@@ -119,6 +68,92 @@
     </div>
   {/if}
 
+{/snippet}
+
+{#if !st}
+  <div class="tarjeta vacia"><Emoji e="🏋️" tam={56} /><p>Crea tu plan HYROX en Entreno para ver aquí tu evolución.</p><a class="boton" href="#entreno">Ir a Entreno</a></div>
+{:else}
+  <div class="panel dos">
+    <div class="bloque bajo"><span class="b-cab"><Icono n="circle-check" tam={15} grosor={2.2} /> Sesiones</span><b class="b-num cifra">{st.totalSesiones}</b><span class="b-sub">{st.cumplimiento !== null ? `${st.cumplimiento} % del plan cumplido` : 'registradas'}</span></div>
+    <div class="bloque bajo"><span class="b-cab"><Icono n="route" tam={15} grosor={2.2} /> Carrera</span><b class="b-num cifra">{st.totalKm} km</b><span class="b-sub">{num(st.totalHoras, 1)} horas en total</span></div>
+  </div>
+
+  {#if temporada}
+    {#if kilos.some((k) => k.v > 0)}
+      <div class="tarjeta">
+        <b>Kilos levantados por semana</b>
+        <div class="barras" style="--n:{Math.max(4, kilos.length)}">
+          {#each kilos as k (k.lunes)}
+            <div class="col">
+              <div class="zona"><div class="barra" style="height:{(k.v / maxKilos) * 100}%;background:{FASES[k.fase].color}"></div></div>
+              <small>{num(k.v / 1000, 1)} t</small><small class="h">{fechaCorta(k.lunes)}</small>
+            </div>
+          {/each}
+        </div>
+        <p class="pie-nota">Kilos × repeticiones de todas tus series, en toneladas. En las semanas suaves baja a propósito.</p>
+      </div>
+    {/if}
+    {@render zonas()}
+  {/if}
+
+  {#if !temporada}
+  <div class="tarjeta">
+    <b>Carga semanal</b>
+    {#if ult.some((s) => s.carga > 0)}
+    <div class="barras" style="--n:{Math.max(4, ult.length)}">
+      {#each ult as s (s.w)}
+        <div class="col">
+          <div class="zona"><div class="barra" style="height:{(s.carga / maxCarga) * 100}%;background:{FASES[s.fase].color}"></div></div>
+          <small>S{s.w + 1}</small>
+          <small class="h">{s.hechas}/{s.previstas}</small>
+        </div>
+      {/each}
+    </div>
+    <p class="pie-nota">Carga = minutos × esfuerzo percibido (RPE). Debajo, sesiones hechas sobre previstas.</p>
+    {:else}
+    <p class="pie-nota">Cuando registres tus sesiones verás aquí cuánto has entrenado cada semana.</p>
+    {/if}
+  </div>
+  {/if}
+
+  <h2 class="seccion"><Icono n="medal" tam={20} /> Récords</h2>
+  {@const recs = [
+    !temporada && { n: 'Simulacro', v: st.records.mejorSimulacro ? hms(st.records.mejorSimulacro.tiempo) : null, sub: 'mejor completo', falta: 'tiempo de un simulacro' },
+    { n: 'Series', v: st.records.mejorSerie ? mmss(st.records.mejorSerie) : null, sub: 'min/km más rápido', falta: 'ritmo en las series' },
+    { n: 'Sentadilla', v: st.records.maxSentadilla ? `${st.records.maxSentadilla} kg` : null, sub: 'máximo', falta: 'kilos en una sesión de pierna' },
+  ].filter(Boolean)}
+  {#if recs.some((x) => x.v)}
+    <div class="panel" style="grid-template-columns: repeat({recs.filter((x) => x.v).length}, minmax(0, 1fr))">
+      {#each recs.filter((x) => x.v) as x (x.n)}
+        <div class="bloque bajo"><span class="b-cab">{x.n}</span><b class="b-num b-texto cifra">{x.v}</b><span class="b-sub">{x.sub}</span></div>
+      {/each}
+    </div>
+  {/if}
+  {#if recs.some((x) => !x.v)}
+    <p class="por-estrenar"><Icono n="target" tam={16} /> <span><b>Por estrenar:</b> {recs.filter((x) => !x.v).map((x) => x.n.toLowerCase()).join(' y ')}. Apunta el {recs.filter((x) => !x.v).map((x) => x.falta).join(' o el ')} al registrar.</span></p>
+  {/if}
+
+  <TusTests />
+
+  {#if !temporada}
+  <div class="tarjeta">
+    <b>Tus estaciones</b>
+    {#each ESTACIONES as e (e.id)}
+      {@const tiempos = [estTests[e.id], st.records.estaciones[e.id]].filter(Boolean)}
+      {@const t = tiempos.length ? Math.min(...tiempos) : null}
+      {@const ref = TIEMPOS_BASE[e.id] * nivel.k}
+      <div class="est">
+        <span class="n"><Emoji e={e.emoji} tam={22} /> {e.nombre}</span>
+        <div class="pista"><div class="relleno" class:vacio={!t} style="width:{t ? Math.min(100, (ref / t) * 70) : 0}%"></div></div>
+        <span class="t">{t ? mmss(t) : '—'}</span>
+      </div>
+    {/each}
+    <p class="pie-nota">Tu mejor tiempo en simulacros o en tus tests. La barra crece cuanto más rápido vas respecto a la referencia de tu nivel ({mmss(TIEMPOS_BASE.ski * nivel.k)} en SkiErg, por ejemplo).</p>
+  </div>
+  {/if}
+
+  {#if !temporada}{@render zonas()}{/if}
+
   {#if graf}
     <div class="tarjeta">
       <b>Ritmo de tus series</b>
@@ -130,7 +165,7 @@
     </div>
   {/if}
 
-  {#if st.simulacros.length}
+  {#if st.simulacros.length && !temporada}
     <div class="tarjeta">
       <b>Simulacros</b>
       {#each st.simulacros as x (x.fecha)}

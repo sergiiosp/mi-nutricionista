@@ -22,7 +22,7 @@ const config = { inicio: '2026-11-16', fechaCarrera: null, categoria: 'doubles',
 actualizar((e) => { e.perfil = perfil; e.hyrox = { config, registros: { 's5-cf1': { estado: 'completa', rpe: 8, fecha: '2026-12-21', duracion: 60 } }, movidas: {} }; e.agenda = { eventos: [{ id: 'diezk-2026-12-31', fecha: '2026-12-31', hora: '09:00', km: 10, nombre: '10 km' }], viajes: [] }; e.migraciones = {}; });
 fijarPerfilRecetas(perfil);
 A.crearPlan('2026-12-21');
-A.ponerEnMenu(4, 'cena', 'salmon-airfryer-arroz-esparragos'); A.ponerEnMenu(1, 'cena', 'salmon-airfryer-arroz-esparragos');
+A.ponerEnMenu(3, 'cena', 'salmon-airfryer-arroz-esparragos'); A.ponerEnMenu(4, 'cena', 'salmon-airfryer-arroz-esparragos'); A.ponerEnMenu(1, 'cena', 'salmon-airfryer-arroz-esparragos');
 const hoyAntes = JSON.stringify(get(estado).plan.dias[1].comidas.map((c) => c.recetaId));
 A.navidad2026();
 fijarPerfilRecetas(get(estado).perfil);
@@ -36,7 +36,9 @@ for (const [f, t] of Object.entries(esperado)) ok(d[f]?.length === 1 && d[f][0].
 ok(['2026-12-29', '2027-01-03', '2027-01-06'].every((f) => !d[f]), 'Descanso el 29, el 3 y el 6');
 ok(['2026-12-14', '2026-12-15', '2026-12-17'].every((f) => !d[f]), 'Sin las clases del box a las que no fue');
 ok(d['2026-12-21']?.length === 1, 'Lo que registró antes no se pierde');
-ok(d['2027-01-07']?.[0].tipo === 'crossfit' && !d['2027-01-07'][0].enCasa && d['2027-01-11']?.[0].tipo === 'crossfit', 'Desde el jueves 7, las clases del box');
+A.temporada2027();
+const conT = dias();
+ok(conT['2027-01-07']?.[0].enCasa && conT['2027-01-07'][0].temporada === 'J' && conT['2027-01-11']?.[0].temporada === 'L', 'Desde el jueves 7, la temporada en su gimnasio');
 const banca = d['2026-12-23'][0];
 ok(banca.ejercicios[0].id === 'press_banca' && banca.ejercicios[0].series === 5 && banca.ejercicios.every((x) => x.nombre && x.grupo) && banca.bloques.at(-1).titulo === 'WOD', 'Cada entreno, con sus ejercicios para apuntar kilos y el WOD al final');
 ok(d['2026-12-31'][0].hora === '18:00', 'El 10 km, por la tarde');
@@ -50,7 +52,7 @@ const plan = () => get(estado).plan;
 const comida = (f, fr) => plan().dias.find((x) => x.fecha === f)?.comidas.find((c) => c.franja === fr);
 ok(comida('2026-12-24', 'cena').libre === true && comida('2026-12-25', 'comida').libre === true && !comida('2026-12-24', 'comida').libre, 'Libres: cena del 24 y comida del 25');
 ok(JSON.stringify(plan().dias[1].comidas.map((c) => c.recetaId)) === hoyAntes, 'El menú de hoy no cambia de platos');
-ok(plan().dias.slice(2).every((x) => x.comidas.every((c) => !c.ingredientes.some((i) => /salmon|merluza|langostino/.test(i.a)))), 'Desde mañana, el menú ya hecho se queda sin salmón');
+ok(plan().dias.slice(2).every((x) => x.comidas.every((c) => c.libre || !c.ingredientes.some((i) => /salmon|merluza|langostino/.test(i.a)))) && !JSON.stringify(listaCompra({ ...plan(), dias: plan().dias.slice(2) })).match(/salmon|merluza|langostino/), 'Desde mañana, el menú ya hecho se queda sin salmón');
 ok(comida('2026-12-23', 'merienda').recetaId === 'tostadas-miel-pavo', 'Y mañana, antes de entrenar, tostadas con miel');
 const usados = (p) => Object.fromEntries([...listaCompra(p).grupos.flatMap((g) => g.items), ...listaCompra(p).despensa].map((i) => [i.id, i.gramos]));
 const sin = structuredClone(plan()); for (const x of sin.dias) x.comidas = x.comidas.filter((c) => !c.libre);

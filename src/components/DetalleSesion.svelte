@@ -6,7 +6,7 @@
   import { abrirHoja, avisar } from '../stores/ui.js';
   import { planDe, proveedorDe } from '../lib/hyrox/index.js';
   import { calcularObjetivos, metaDia } from '../lib/nutricion.js';
-  import { moverSesion, borrarRegistroSesion, alternarSinGym } from '../lib/acciones.js';
+  import { moverSesion, borrarRegistroSesion, alternarSinGym, alternarPareja, guardarCompanero, noPuedoEntrenar } from '../lib/acciones.js';
   import { TIPOS } from '../lib/hyrox/sesiones.js';
   import { hoyISO, sumarDias } from '../lib/planificador.js';
   import { mmss } from '../lib/hyrox/ritmos.js';
@@ -28,7 +28,21 @@
   const SENS = { bien: 'Bien', normal: 'Normal', mal: 'Mal' };
 
   // Las sesiones de fuerza y de estaciones se pueden hacer sin gimnasio
-  const sinGymPosible = $derived(s && ['fuerza', 'hyrox'].includes(TIPOS[s.tipo]?.clase) && !['carrera', 'activacion'].includes(s.tipo));
+  const sinGymPosible = $derived(s && ['fuerza', 'hyrox'].includes(TIPOS[s.tipo]?.clase) && !['carrera', 'activacion'].includes(s.tipo) && (!s.fija || s.temporada));
+  // Tu compañero de gimnasio: la fuerza no cambia, solo el final (en equipo o a competir)
+  const companero = $derived($estado.hyrox?.config?.companero || '');
+  const conPareja = $derived(s?.temporada && s.temporada !== 'R' && !s.sinGym && !reg);
+  let nombre = $state('');
+  function pareja() {
+    const viene = alternarPareja(s.id);
+    avisar(viene ? 'Hecho: el final ya es para dos' : 'Vuelve la versión para ti solo', '🏋️');
+  }
+  let recolocada = $state('');
+  function noPuedo() {
+    const r = noPuedoEntrenar(s.id);
+    recolocada = r?.texto || '';
+    if (r?.movidas) avisar('Semana recolocada', '🔀', () => { r.deshacer(); recolocada = ''; });
+  }
   function sinGym() {
     const ahora = alternarSinGym(s.id, !!s.sinGym);
     avisar(ahora ? 'Sesión cambiada: sin máquinas, con peso corporal y una cuesta' : 'Vuelve la sesión de gimnasio', ahora ? '🏃' : '🏋️');
@@ -92,6 +106,17 @@
     </div>
   {/if}
 
+  {#if conPareja}
+    <label class="interruptor viene"><input type="checkbox" checked={!!s.pareja} onchange={pareja} />
+      <span><b>{companero ? `Hoy viene ${companero}` : 'Hoy entreno acompañado'}</b><small>Las pesas no cambian; el final pasa a ser para dos</small></span></label>
+    {#if s.pareja && !companero}
+      <form class="quien" onsubmit={(ev) => { ev.preventDefault(); if (nombre.trim()) guardarCompanero(nombre); }}>
+        <label class="campo"><input bind:value={nombre} maxlength="24" enterkeyhint="done" placeholder="¿Cómo se llama?" aria-label="Nombre de tu compañero" /></label>
+        <button class="boton boton-peq">Guardar</button>
+      </form>
+    {/if}
+  {/if}
+
   <!-- La sesión, paso a paso (al estilo de Bevel): calentamiento, cada bloque y la vuelta a la calma -->
   <h3><Icono n="route" tam={18} /> La sesión, paso a paso</h3>
   <ol class="ruta">
@@ -133,14 +158,19 @@
   {#if s.tipo !== 'carrera'}
     <div class="botones">
       {#if s.fecha <= hoy}<button class="boton" onclick={() => abrirHoja('registrarSesion', { id })}><Icono e="📝" tam={18} /> {reg ? 'Editar registro' : 'Registrar sesión'}</button>{/if}
-      <button class="boton boton-sec" onclick={() => (moviendo = !moviendo)}><Icono e="🔀" tam={18} /> Mover de día</button>
+      <button class="boton boton-sec" aria-expanded={moviendo} onclick={() => (moviendo = !moviendo)}><Icono e="🔀" tam={18} /> {reg ? 'Mover de día' : 'Cambiar esta sesión'}</button>
     </div>
-    {#if sinGymPosible}
-      <label class="interruptor sin-gym"><input type="checkbox" checked={!!s.sinGym} onchange={sinGym} />
-        <span><b>Hoy no puedo ir al gimnasio</b><small>Te cambio la sesión por una de peso corporal, parque y cuestas</small></span></label>
-    {/if}
     {#if moviendo}
       <div class="mover">
+        {#if s.temporada && !reg && s.fecha >= hoy}
+          <button class="no-puedo" onclick={noPuedo}><Icono n="calendar-days" tam={18} /><span><b>{s.fecha === hoy ? 'Hoy' : 'Ese día'} no puedo entrenar</b><small>Recoloco la semana para no perder lo importante</small></span></button>
+          {#if recolocada}<p class="recolocada" role="status">{recolocada}</p>{/if}
+        {/if}
+        {#if sinGymPosible}
+          <label class="interruptor sin-gym"><input type="checkbox" checked={!!s.sinGym} onchange={sinGym} />
+            <span><b>{s.fecha === hoy ? 'Hoy' : 'Ese día'} no puedo ir al gimnasio</b><small>Te cambio la sesión por una de peso corporal, parque y cuestas</small></span></label>
+        {/if}
+        <h4>Mover a otro día</h4>
         <p class="pie-nota">Elige otro día de esta semana. Si juntas dos sesiones duras seguidas, mejor separa la más intensa.</p>
         <div class="dias">
           {#each opcionesMover as f (f)}
@@ -216,7 +246,17 @@
   .comida small { display: block; color: var(--texto-2); font-weight: 500; }
   .botones { display: flex; gap: 8px; margin-top: 16px; }
   .botones .boton { flex: 1; }
+  .viene { margin-top: 14px; }
+  .quien { display: flex; gap: 8px; margin-top: 8px; }
+  .quien { align-items: center; }
+  .quien .campo { flex: 1; min-width: 0; margin: 0; }
+  .recolocada { margin: 8px 4px 0; font-size: 0.9rem; line-height: 1.4; color: var(--texto-2); }
+  .no-puedo { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 10px; padding: 10px 14px; border: 0; border-radius: var(--r-m); background: var(--superficie); box-shadow: var(--sombra); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+  .no-puedo span { display: grid; }
+  .no-puedo b { font-size: 0.94rem; font-weight: 600; }
+  .no-puedo small { font-size: 0.82rem; color: var(--texto-2); }
   .mover { margin-top: 10px; }
+  .mover h4 { margin: 16px 0 4px; font-size: 0.94rem; font-weight: 600; }
   .dias { display: flex; gap: 6px; flex-wrap: wrap; }
   .dias button { display: grid; justify-items: center; width: 52px; padding: 8px 0; border-radius: var(--r-m); border: 2px solid transparent; background: var(--superficie); box-shadow: var(--sombra); cursor: pointer; font-weight: 600; color: var(--texto); }
   .dias button.activo { border-color: var(--primario); background: var(--primario-claro); }

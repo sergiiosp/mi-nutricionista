@@ -97,9 +97,14 @@
 <section class="herramientas" aria-label="Herramientas">
   <button class:toca={rev.toca} onclick={() => abrirHoja('revision')}><Icono n="clipboard-list" tam={20} /><b>Revisión del mes</b><small>{rev.enCurso ? 'A medias' : rev.toca ? 'Toca ya' : `Próxima: ${fechaCorta(rev.proxima)}`}</small></button>
   <button class:toca={repasoToca} onclick={() => abrirHoja('repaso')}><Icono n="list-checks" tam={20} /><b>Repaso del domingo</b><small>{repasoToca ? 'Toca hoy' : repasoHecho($estado.feedback?.semanas?.[claveRepaso(hoy)]) ? 'Hecho esta semana' : 'Báscula y 5 preguntas'}</small></button>
+</section>
+<details class="mas">
+  <summary>Más <Icono n="chevron-down" tam={16} /></summary>
+  <section class="herramientas" aria-label="Más herramientas">
   <button onclick={() => abrirHoja('tuPlan')}><Icono n="sparkles" tam={20} /><b>Tu semana, explicada</b><small>Por qué tus números</small></button>
   <button onclick={() => abrirHoja('informe')}><Icono n="scroll-text" tam={20} /><b>Informe del mes</b><small>En PDF, con fotos</small></button>
-</section>
+  </section>
+</details>
 
 <style>
   /* Anillos */
@@ -119,6 +124,12 @@
   .herramientas small { font-size: 0.74rem; color: var(--texto-2); }
   .herramientas .toca { box-shadow: inset 0 0 0 1.5px var(--primario); background: var(--primario-claro); }
   .herramientas .toca small { color: var(--primario-fuerte); font-weight: 600; }
+  .mas { margin-top: 6px; }
+  .mas summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 0.9rem; font-weight: 500; color: var(--texto-2); list-style: none; cursor: pointer; }
+  .mas summary::-webkit-details-marker { display: none; }
+  .mas summary :global(svg) { transition: transform 0.2s var(--ease-out); }
+  .mas[open] summary :global(svg) { transform: rotate(180deg); }
+  .mas .herramientas { margin-top: 2px; }
   /* Cada día */
   .d-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .d-ley { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 500; color: var(--texto-3); }

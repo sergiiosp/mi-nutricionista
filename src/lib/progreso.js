@@ -47,11 +47,15 @@ export function mediaSemana(pesos) {
  * Necesita al menos 2 semanas de datos para no reaccionar a fluctuaciones de agua.
  */
 export function recomendacion(pesos, perfil, objetivos) {
+  // Ganar músculo: se mide desde la fecha de partida (perfil.pesoDesde) y, tras cada cambio de kcal, otras 3 semanas
+  const ganar = perfil?.objetivo === 'ganar';
+  const desde = ganar ? [perfil.pesoDesde, perfil.ajusteDesde].filter(Boolean).sort().at(-1) : null;
+  if (desde) pesos = pesos.filter((p) => p.fecha >= desde);
   const t = tendencia(pesos);
-  if (!t || t.dias < 13 || t.registros < 4) {
+  if (!t || t.dias < (ganar ? 20 : 13) || t.registros < 4) {
     return {
       tipo: 'info',
-      texto: 'Pésate 2-3 veces por semana, en ayunas y después de ir al baño. Con dos semanas de datos podré decirte si conviene ajustar las calorías.',
+      texto: perfil?.objetivo === 'ganar' ? 'Pésate una vez por semana, en ayunas y después de ir al baño. Buscamos subir de 0,2 a 0,3 kg por semana; con tres semanas de datos sabré si hay que comer más.' : 'Pésate 2-3 veces por semana, en ayunas y después de ir al baño. Con dos semanas de datos podré decirte si conviene ajustar las calorías.',
     };
   }
   const peso = pesos.at(-1).peso;
@@ -65,7 +69,7 @@ export function recomendacion(pesos, perfil, objetivos) {
     return { tipo: 'ok', texto: `Vas a buen ritmo (${ritmo}). Seguimos igual.` };
   }
   if (objetivo === 'ganar') {
-    if (pct < 0.1) return { tipo: 'ajuste', ajuste: 150, texto: `Tu peso no sube (${ritmo}). Te propongo añadir 150 kcal al día.` };
+    if (t.kgSemana < 0.2) return { tipo: 'ajuste', ajuste: 150, texto: `Tu peso ${t.kgSemana < 0.05 ? 'no sube' : 'sube despacio'} (${ritmo}, y buscamos de 0,2 a 0,3). Te propongo añadir 150 kcal al día.` };
     if (pct > 0.6) return { tipo: 'ajuste', ajuste: -100, texto: `Estás subiendo demasiado rápido (${ritmo}); acumularás más grasa de la necesaria. Te propongo bajar 100 kcal.` };
     return { tipo: 'ok', texto: `Ganancia controlada (${ritmo}). Perfecto para ganar músculo.` };
   }

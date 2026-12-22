@@ -108,6 +108,9 @@ export const NIVELES = {
 export const EJERCICIOS = {
   sentadilla: { grupo: 'pierna', nombre: 'Sentadilla con barra', emoji: '🏋️', tecnica: 'Pies a la anchura de hombros, baja por debajo de la paralela con la espalda neutra y empuja el suelo al subir.' },
   sentadilla_frontal: { grupo: 'pierna', nombre: 'Sentadilla frontal', emoji: '🏋️', tecnica: 'Barra apoyada en los hombros con los codos altos; baja con el tronco recto y empuja el suelo al subir.' },
+  peso_muerto: { grupo: 'pierna', nombre: 'Peso muerto', emoji: '🏋️', tecnica: 'Barra pegada a las piernas, espalda recta y pecho arriba; empuja el suelo y suelta el aire al subir.' },
+  cargada: { grupo: 'pierna', nombre: 'Cargada', emoji: '🏋️', tecnica: 'Del suelo a los hombros en un movimiento: empuja con las piernas y mete los codos rápido.' },
+  arrancada: { grupo: 'pierna', nombre: 'Arrancada', emoji: '🏋️', tecnica: 'Del suelo a encima de la cabeza en un movimiento, con agarre ancho.' },
   pmr: { grupo: 'pierna', nombre: 'Peso muerto rumano', emoji: '🏋️', tecnica: 'Rodillas algo flexionadas, lleva la cadera atrás con la barra pegada a las piernas hasta notar los isquios.', espalda: 'hipthrust' },
   hipthrust: { grupo: 'pierna', nombre: 'Hip thrust', emoji: '🍑', tecnica: 'Espalda alta en un banco, empuja la cadera arriba apretando glúteos 1 s.' },
   zancadas: { grupo: 'pierna', nombre: 'Zancadas con mancuernas', emoji: '🦵', tecnica: 'Paso largo, rodilla de atrás casi al suelo, tronco recto.', rodilla: 'puente' },

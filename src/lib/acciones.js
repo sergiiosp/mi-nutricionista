@@ -9,6 +9,7 @@ import { estadoDia } from './dia.js';
 import { crearRegistro } from './registro.js';
 import { proveedorDe, planDe } from './hyrox/index.js';
 import { copiaSesion } from './hyrox/sesiones.js';
+import { reajustarSemana } from './hyrox/temporada.js';
 import { gastoReal, ajusteGasto } from './gasto.js';
 import { marcasDeTests, testPorId } from './hyrox/tests.js';
 import { mmss } from './hyrox/ritmos.js';
@@ -109,7 +110,7 @@ export function crearPlan(inicio = hoyISO()) {
     if (i >= 0 && previos.some((v) => v.fecha === hoy)) {
       const hechas = new Set((x.registros[hoy] || []).filter((r) => r.tipo === 'plan').map((r) => r.franja));
       for (const c of [...nuevo.dias[i].comidas]) {
-        if (hechas.has(c.franja) || c.ingredientes.every((ing) => alimentoPermitido(ing.a, x.perfil))) continue;
+        if (c.libre || hechas.has(c.franja) || c.ingredientes.every((ing) => alimentoPermitido(ing.a, x.perfil))) continue;
         const alt = alternativas(nuevo, i, c.franja, x.perfil, objetivos, prov, x.favoritas || [], viajesDe(x))[0];
         if (alt) sustituir(nuevo, i, c.franja, alt.comida);
       }
@@ -147,7 +148,7 @@ function sinAlimentos(e, ids, hoy = hoyISO()) {
   copia.dias.forEach((d, i) => {
     if (d.fecha < hoy) return;
     for (const c of [...d.comidas]) {
-      if (!c.ingredientes.some((x) => ids.includes(x.a))) continue;
+      if (c.libre || !c.ingredientes.some((x) => ids.includes(x.a))) continue; // una comida libre sigue libre: no hay plato que cambiar
       if ((e.registros[d.fecha] || []).some((r) => r.tipo === 'plan' && r.franja === c.franja)) continue; // ya la comiste
       const alt = alternativas(copia, i, c.franja, perfil, objetivos, prov, e.favoritas || [], viajesDe(e))
         .find((x) => !x.comida.ingredientes.some((y) => fuera.includes(y.a)));
@@ -239,7 +240,7 @@ function cambiarProximas(id) {
   copia.dias.forEach((d, i) => {
     if (d.fecha <= hoy) return;
     for (const c of [...d.comidas]) {
-      if (c.recetaId !== id) continue;
+      if (c.libre || c.recetaId !== id) continue;
       const alt = alternativas(copia, i, c.franja, e.perfil, objetivos, prov, e.favoritas || [], viajesDe(e)).find((x) => x.comida.recetaId !== id);
       if (alt) { sustituir(copia, i, c.franja, alt.comida); n++; }
     }
@@ -679,6 +680,22 @@ export function navidad2026() {
   });
 }
 
+// Temporada de fuerza y músculo en su gimnasio, del 7-ene al 4-abr (Sergio, 22-dic: en vez del box): sin las clases,
+// tres bloques con su semana suave, y las fotos y la báscula al final de cada bloque. Una sola vez
+export function temporada2027() {
+  const e = get(estado);
+  if (!e.hyrox?.config || e.migraciones?.temporada2027) return;
+  actualizar((x) => {
+    const c = x.hyrox.config;
+    if (!c.fechaCarrera) {
+      x.hyrox.config = { ...c, crossfit: null, hyroxPrep: null, temporada: { vista: '2026-12-14', desde: '2027-01-07', hasta: '2027-04-04' } };
+      x.perfil = { ...x.perfil, pesoDesde: '2027-01-07' }; // las kcal no se tocan hasta tener 3 semanas de pesajes desde el 7-ene
+      x.revisionFechas = ['2027-01-07', '2027-02-06', '2027-03-06', '2027-04-03'];
+    }
+    x.migraciones = { ...x.migraciones, temporada2027: true };
+  });
+}
+
 // Vuelta al trabajo el lunes 25-ene-2027, de 9:00 a 17:15 (iba a ser el 19; lo cambió el 22-dic): desde ese día el menú cuenta con la
 // jornada (comida a mediodía, merienda antes de entrenar a las 18:30). Una sola vez, ese día o después
 export function trabajo2027() {
@@ -760,14 +777,6 @@ const configBloque2026 = (c) => {
   const { fechaCarrera, horaCarrera, duracionEstimada, ...config } = c;
   return { ...config, inicio: '2026-11-16', enfoque: 'hyrox', exigencia: 'exigente' };
 };
-/** Antes del cambio (domingo 15): el bloque que viene, para enseñarlo en Entreno, o null si no toca. */
-export function bloque2026Pendiente(e, hoy = hoyISO()) {
-  const c = e?.hyrox?.config;
-  if (hoy >= '2026-11-15' || !c || c.fechaCarrera !== '2026-11-11' || e.migraciones?.bloque2026) return null;
-  const eventos = e.agenda?.eventos || [];
-  return { hyrox: { config: configBloque2026(c), registros: {}, movidas: {} }, agenda: { ...e.agenda, eventos: eventos.some((ev) => ev.fecha === DIEZ_K.fecha) ? eventos : [...eventos, DIEZ_K] } };
-}
-
 export function bloqueTrasHyrox2026() {
   const e = get(estado);
   const c = e.hyrox?.config;
@@ -967,6 +976,37 @@ export function alternarSinGym(id, actual = false) {
   return ahora;
 }
 
+/** «Hoy viene tu compañero»: el final de la sesión, en equipo o a competir. */
+export function alternarPareja(id) {
+  actualizar((x) => {
+    x.hyrox.pareja = { ...(x.hyrox.pareja || {}) };
+    if (x.hyrox.pareja[id]) delete x.hyrox.pareja[id]; else x.hyrox.pareja[id] = true;
+  });
+  return !!get(estado).hyrox.pareja[id];
+}
+export function guardarCompanero(nombre) {
+  actualizar((x) => { x.hyrox.config = { ...x.hyrox.config, companero: nombre.trim().slice(0, 24) || null }; });
+}
+/** Tu marca (1RM) de un ejercicio, escrita por ti. */
+export function guardarMarca(id, kg) {
+  actualizar((x) => { x.hyrox.marcas = { ...(x.hyrox.marcas || {}), [id]: { kg, fecha: hoyISO() } }; });
+}
+/** «No puedo entrenar»: recoloca la sesión en la semana. Devuelve { movidas, texto, deshacer }. */
+export function noPuedoEntrenar(id) {
+  const plan = planDe(get(estado));
+  const s = plan?.sesiones.find((x) => x.id === id);
+  if (!s) return null;
+  const r = reajustarSemana(plan, s, hoyISO());
+  const antes = { ...(get(estado).hyrox.movidas || {}) };
+  if (r.mover.length) {
+    actualizar((x) => {
+      x.hyrox.movidas = { ...(x.hyrox.movidas || {}) };
+      for (const m of r.mover) { if (m.fecha === m.original) delete x.hyrox.movidas[m.id]; else x.hyrox.movidas[m.id] = m.fecha; }
+    });
+    reajustarPlan();
+  }
+  return { movidas: r.mover.length, texto: r.texto, deshacer: r.mover.length ? () => { actualizar((x) => { x.hyrox.movidas = antes; }); reajustarPlan(); } : null };
+}
 export function moverSesion(id, fecha, fechaOriginal) {
   actualizar((x) => {
     if (fecha === fechaOriginal) delete x.hyrox.movidas[id];

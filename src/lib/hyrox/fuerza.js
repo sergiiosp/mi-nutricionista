@@ -8,6 +8,29 @@ export function e1rm(kg, reps) {
   return kg * (1 + Math.min(reps, 15) / 30);
 }
 
+/** Las marcas (1RM) que sigue la temporada; la cargada y la arrancada empiezan vacías. */
+export const MARCAS = ['sentadilla', 'sentadilla_frontal', 'peso_muerto', 'press_banca', 'cargada', 'arrancada'];
+
+/**
+ * Tu marca de cada ejercicio: { id: { kg, fecha, manual } }. La que escribes tú vale hasta que tus series (de 10
+ * repeticiones o menos, de los últimos 4 meses) la superan.
+ */
+export function marcasFuerza(hist, manuales = {}, hoy = null) {
+  const desde = hoy ? sumarDias(hoy, -120) : '';
+  const m = {};
+  for (const [id, l] of Object.entries(hist)) {
+    for (const x of l) {
+      if (x.fecha < desde) continue;
+      const mejor = Math.max(0, ...x.series.filter((s) => s.reps <= 10).map((s) => e1rm(s.kg, s.reps === 1 ? 0.001 : s.reps)));
+      if (mejor > (m[id]?.kg || 0)) m[id] = { kg: Math.round(mejor * 2) / 2, fecha: x.fecha };
+    }
+  }
+  for (const [id, x] of Object.entries(manuales || {})) {
+    if (x?.kg > 0 && !(m[id]?.kg > x.kg && m[id].fecha > x.fecha)) m[id] = { kg: x.kg, fecha: x.fecha, manual: true };
+  }
+  return m;
+}
+
 /** Fecha de un registro de sesión (la guardada al registrar o la del plan). */
 function fechaDe(id, r, plan) {
   return r.fecha || plan?.sesiones.find((s) => s.id === id)?.fecha || r.fechaRegistro;
@@ -30,6 +53,7 @@ export function historialFuerza(registros = {}, plan = null) {
         sesion: id,
         series: validas,
         rpe: r.rpe || null,
+        suave: !!r.sesion?.suave, // semana suave: no sirve de referencia para los kilos
         mejor: Math.round(e1rm(mejorSerie.kg, mejorSerie.reps) * 10) / 10,
         kg: Math.max(...validas.map((x) => x.kg || 0)),
         reps: mejorSerie.reps,
@@ -59,7 +83,11 @@ export function siguienteCarga(ultima, ej, factor = 1) {
   const redondear = (v) => Math.round(v / (paso === 2.5 ? 2.5 : paso === 2 ? 1 : 0.5)) * (paso === 2.5 ? 2.5 : paso === 2 ? 1 : 0.5);
   let objetivo = kg;
   let motivo = 'mantener';
-  if (enTope && (ultima.rpe == null || ultima.rpe <= 8)) { objetivo = kg + paso; motivo = 'subir'; }
+  // Cambia mucho el rango de repeticiones (otro bloque u otro día): los kilos equivalentes, dejando 2 en recámara
+  if (nums.length <= 2 && conKg.length && (conKg.every((x) => x.reps < min - 1) || conKg.every((x) => x.reps > max + 2))) {
+    objetivo = redondear(Math.max(...conKg.map((x) => e1rm(x.kg, x.reps))) / (1 + (max + 2) / 30));
+    motivo = 'rango';
+  } else if (enTope && (ultima.rpe == null || ultima.rpe <= 8)) { objetivo = kg + paso; motivo = 'subir'; }
   else if (corto && ultima.rpe >= 9) { objetivo = redondear(kg * 0.95); motivo = 'bajar'; }
   if (factor !== 1) { objetivo = redondear(objetivo * factor); motivo = 'forma'; }
   return { kg: objetivo, cambio: Math.round((objetivo - kg) * 10) / 10, motivo };
@@ -67,7 +95,7 @@ export function siguienteCarga(ultima, ej, factor = 1) {
 
 /** Series de la última vez que hiciste un ejercicio (sin contar la sesión que estás registrando). */
 export function ultimaVez(registros, ej, excluir, plan = null) {
-  const l = (historialFuerza(registros, plan)[ej] || []).filter((x) => x.sesion !== excluir);
+  const l = (historialFuerza(registros, plan)[ej] || []).filter((x) => x.sesion !== excluir && !x.suave);
   return l.at(-1) || null;
 }
 
@@ -82,7 +110,7 @@ export function progresoGrupos(hist, hoy, semanas = 8) {
   for (const [ej, l] of Object.entries(hist)) {
     const info = EJERCICIOS[ej];
     if (!info?.grupo) continue;
-    const ventana = l.filter((x) => x.fecha >= desde);
+    const ventana = l.filter((x) => x.fecha >= desde && !x.suave);
     if (!ventana.length) continue;
     const g = (grupos[info.grupo] ||= { grupo: info.grupo, nombre: GRUPOS[info.grupo], ejercicios: [], series: 0 });
     const primero = ventana[0];
@@ -99,5 +127,6 @@ export function progresoGrupos(hist, hoy, semanas = 8) {
   // El más flojo: el que menos progresa (solo si hay al menos dos grupos con datos para comparar)
   const comparables = lista.filter((g) => g.cambio !== null && g.grupo !== 'core');
   const flojo = comparables.length >= 2 ? comparables.reduce((a, g) => (g.cambio < a.cambio ? g : a)) : null;
-  return { grupos: lista, flojo: flojo && flojo.cambio < 2.5 ? flojo : null };
+  const mejor = Math.max(...comparables.map((g) => g.cambio));
+  return { grupos: lista, flojo: flojo && flojo.cambio < 2.5 && mejor - flojo.cambio >= 2.5 ? flojo : null };
 }

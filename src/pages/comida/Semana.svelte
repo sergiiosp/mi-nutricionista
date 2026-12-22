@@ -149,15 +149,26 @@
   {/if}
   {/if}
 
-  <div class="acciones-plan">
-    <button class="boton boton-sec" onclick={() => abrirHoja('preparar', { desde: hoy > plan.dias[0].fecha ? hoy : plan.dias[0].fecha })}><Icono n="chef-hat" tam={18} /> Preparar comida para varios días</button>
-    <button class="boton boton-sec" onclick={() => abrirHoja('diaLibre')}><Icono n="party-popper" tam={18} /> {$estado.perfil.diaLibre?.fecha >= hoy ? 'Tu día libre' : 'Reservar kcal para un día libre'}</button>
-    <button class="boton boton-sec" onclick={() => nuevo(true)}><Icono e="🎲" tam={18} /> Otro menú con las mismas fechas</button>
-    <button class="boton boton-sec" onclick={() => nuevo(false)}><Icono e="📅" tam={18} /> Nueva semana desde hoy</button>
-  </div>
+  <details class="tarjeta opciones-menu">
+    <summary>Opciones del menú <Icono n="chevron-down" tam={18} /></summary>
+    <button onclick={() => abrirHoja('preparar', { desde: hoy > plan.dias[0].fecha ? hoy : plan.dias[0].fecha })}><Icono n="chef-hat" tam={20} /><span><b>Cocinar para varios días</b><small>Todo lo que puedes dejar hecho de una vez</small></span></button>
+    <button onclick={() => abrirHoja('diaLibre')}><Icono n="party-popper" tam={20} /><span><b>{$estado.perfil.diaLibre?.fecha >= hoy ? 'Tu día libre' : 'Reservar un día libre'}</b><small>Comes algo menos los días de antes</small></span></button>
+    <button onclick={() => nuevo(true)}><Icono n="shuffle" tam={20} /><span><b>Cambiar los platos</b><small>Las mismas fechas, con otras recetas</small></span></button>
+    <button onclick={() => nuevo(false)}><Icono n="calendar-days" tam={20} /><span><b>Empezar otra semana</b><small>Siete días nuevos a partir de hoy</small></span></button>
+  </details>
 {/if}
 
 <style>
+  .opciones-menu { margin-top: 18px; }
+  .opciones-menu summary { display: flex; align-items: center; justify-content: space-between; min-height: 28px; list-style: none; }
+  .opciones-menu summary::-webkit-details-marker { display: none; }
+  .opciones-menu summary :global(svg) { color: var(--texto-3); transition: transform 0.2s var(--ease-out); }
+  .opciones-menu[open] summary { margin-bottom: 8px; }
+  .opciones-menu[open] summary :global(svg) { transform: rotate(180deg); }
+  .opciones-menu button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+  .opciones-menu button span { display: grid; }
+  .opciones-menu b { font-size: 0.94rem; font-weight: 600; }
+  .opciones-menu small { font-size: 0.82rem; color: var(--texto-2); }
   .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 4px; }
   .dias button { display: grid; justify-items: center; padding: 8px 0 4px; border: 0; border-radius: var(--r-m); background: var(--superficie); box-shadow: var(--sombra); cursor: pointer; font-weight: 600; font-size: 0.75rem; color: var(--texto-2); }
   .dias b { font-size: 1.1rem; font-weight: 600; color: var(--texto); }

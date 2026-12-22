@@ -24,7 +24,7 @@
   // Un único momento animado: al abrir, las barras crecen y los anillos se llenan
   let listo = $state(false);
   onMount(() => { actualizar((e) => { e.coachVisto = x.lunes; }); requestAnimationFrame(() => (listo = true)); });
-  const CORTO = { base: 'Base', construccion: 'Construcción', especifico: 'Específico', taper: 'Puesta a punto' };
+  const CORTO = { base: 'Base', construccion: 'Construcción', especifico: 'Específico', taper: 'Puesta a punto', previa: 'Antes', contacto: '', volumen: 'Volumen', tamano: 'Tamaño', fuerza: 'Fuerza' };
   const maxVol = $derived(Math.max(1, ...(v.portada?.semanas || []).map((w) => w.vol)));
   // Tendencia del peso: línea de tus pesajes de las últimas 6 semanas
   const linea = $derived.by(() => {

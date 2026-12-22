@@ -46,7 +46,9 @@
   const ultimas = Object.fromEntries(ejercicios.map((ej) => [ej.id, ultimaVez(e.hyrox?.registros, ej.id, id, planDe(e))]));
   // Progresión: el peso que toca hoy (más si la última vez fue fácil; menos si hoy llegas tocado)
   const factorForma = s?.forma === 'muy-suave' ? 0.8 : s?.forma === 'suave' ? 0.9 : 1;
-  const cargasHoy = Object.fromEntries(ejercicios.map((ej) => [ej.id, siguienteCarga(ultimas[ej.id], ej, factorForma)]));
+  const cargasHoy = Object.fromEntries(ejercicios.map((ej) => [ej.id, ej.kg
+    ? { kg: Math.round((ej.kg * factorForma) / 2.5) * 2.5, motivo: factorForma < 1 ? 'forma' : 'marca', pct: ej.pct }
+    : siguienteCarga(ultimas[ej.id], ej, factorForma * (s.suave ? 0.7 : 1))]));
   let cargas = $state(borrador?.cargas || Object.fromEntries(Object.entries(previo.series || {}).map(([k, l]) => [k, l.map((x) => ({ kg: x.kg ?? '', reps: x.reps ?? '', hecha: true, phKg: '', phReps: '' }))])));
   if (borrador) { ritmo = borrador.ritmoTxt ?? ritmo; tiempo = borrador.tiempoTxt ?? tiempo; tiemposEst = { ...tiemposEst, ...(borrador.tiemposEst || {}) }; }
   let guardado = false;
@@ -60,6 +62,9 @@
   function descartarBorrador() {
     try { localStorage.removeItem(CLAVE_BORRADOR); } catch { /* nada */ }
   }
+  // Lo que no se apunta en kilos, a la vista mientras entrenas: la técnica antes y el WOD después
+  const tecnica = (s?.bloques || []).filter((b) => /^técnica/i.test(b.titulo));
+  const wods = (s?.bloques || []).filter((b) => /^wod/i.test(b.titulo));
   const objetivoReps = (ej) => Number(/\d+/.exec(ej.reps)?.[0]) || '';
   function abrir(ej) {
     if (cargas[ej.id]) { delete cargas[ej.id]; return; }
@@ -68,9 +73,9 @@
   function preparar(ej) {
     const antes = ultimas[ej.id]?.series || [];
     // Como en Hevy: lo de la última vez queda de sugerencia y cada serie se confirma con un toque
-    cargas[ej.id] = Array.from({ length: Math.max(ej.series, antes.length) }, (_, i) => {
+    cargas[ej.id] = Array.from({ length: s?.temporada ? ej.series : Math.max(ej.series, antes.length) }, (_, i) => {
       const x = antes[i] || antes.at(-1);
-      return { kg: '', reps: '', hecha: false, phKg: cargasHoy[ej.id]?.kg ?? x?.kg ?? '', phReps: x?.reps ?? objetivoReps(ej) };
+      return { kg: '', reps: '', hecha: false, phKg: cargasHoy[ej.id]?.kg ?? x?.kg ?? '', phReps: ['marca', 'rango', 'subir'].includes(cargasHoy[ej.id]?.motivo) || s?.suave ? objetivoReps(ej) : x?.reps ?? objetivoReps(ej) };
     });
   }
   function marcar(serie) {
@@ -118,10 +123,14 @@
   }
 </script>
 
+{#snippet guia(b)}
+  <section class="guia"><b>{b.titulo}</b><ul>{#each b.lineas as l, i (i)}<li>{l}</li>{/each}</ul></section>
+{/snippet}
+
 {#snippet pesos()}
   {#if ejercicios.length}
       <div class="pesos">
-        {#if entreno}<p class="pesos-cab"><small>Marca cada serie con ✓ al terminarla. Si no cambias nada, se apunta lo de la última vez.</small></p>
+        {#if entreno}<p class="pesos-cab"><small>Marca cada serie con ✓ al terminarla. Si no cambias nada, se apuntan los números en gris.</small></p>
         {:else}<p class="pesos-cab"><b>Pesos</b> <small>opcional: abre un ejercicio y marca cada serie con ✓ (si no cambias nada, se guarda lo de la última vez)</small></p>{/if}
         {#each ejercicios as ej (ej.id)}
           {@const u = ultimas[ej.id]}
@@ -130,11 +139,14 @@
               <span><b>{ej.nombre}</b><small>{ej.series} × {ej.reps}{#if u} · última vez {resumen(u)}{/if}</small>
                 {#if cargasHoy[ej.id]?.motivo === 'subir'}<i class="prog sube">Hoy {String(cargasHoy[ej.id].kg).replace('.', ',')} kg · +{String(cargasHoy[ej.id].cambio).replace('.', ',')}: la última vez te sobró</i>
                 {:else if cargasHoy[ej.id]?.motivo === 'bajar'}<i class="prog">Hoy {String(cargasHoy[ej.id].kg).replace('.', ',')} kg: la última vez fue al límite</i>
+                {:else if cargasHoy[ej.id]?.motivo === 'marca'}<i class="prog">Hoy {String(cargasHoy[ej.id].kg).replace('.', ',')} kg · {cargasHoy[ej.id].pct} % de tu marca</i>
+                {:else if cargasHoy[ej.id]?.motivo === 'rango'}<i class="prog">Hoy {String(cargasHoy[ej.id].kg).replace('.', ',')} kg: cambian las repeticiones</i>
+                {:else if s.suave && cargasHoy[ej.id]}<i class="prog">Hoy {String(cargasHoy[ej.id].kg).replace('.', ',')} kg: semana suave</i>
                 {:else if cargasHoy[ej.id]?.motivo === 'forma'}<i class="prog">Hoy {String(cargasHoy[ej.id].kg).replace('.', ',')} kg: llegas tocado</i>{/if}</span>
               <Icono n={cargas[ej.id] ? 'minus' : 'plus'} tam={18} />
             </button>
             {#if u && !(cargas[ej.id] || []).every((s) => s.hecha)}
-              <button class="repetir" onclick={() => igualQueUltima(ej)}><Icono n="repeat" tam={14} grosor={2.2} /> Igual que la última vez</button>
+              <button class="repetir" onclick={() => igualQueUltima(ej)}><Icono n="repeat" tam={14} grosor={2.2} /> {['marca', 'rango', 'subir'].includes(cargasHoy[ej.id]?.motivo) || s.suave ? 'Apuntar los kilos de hoy' : 'Igual que la última vez'}</button>
             {/if}
             {#if cargas[ej.id]}
               {#each cargas[ej.id] as serie, i (i)}
@@ -173,7 +185,9 @@
   {/if}
 
   {#if entreno}
+    {#each tecnica as b (b.titulo)}{@render guia(b)}{/each}
     {@render pesos()}
+    {#each wods as b (b.titulo)}{@render guia(b)}{/each}
     <h3 class="al-terminar">Al terminar</h3>
   {/if}
 
@@ -225,6 +239,10 @@
 {/if}
 
 <style>
+  .guia { margin: 0 0 12px; padding: 14px 16px; border-radius: var(--r-m); background: var(--superficie); box-shadow: var(--sombra); }
+  .guia ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .guia li { padding: 6px 0; font-size: 0.9rem; line-height: 1.4; color: var(--texto-2); }
+  .guia li + li { border-top: 1px solid var(--linea); }
   .cab { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
   .cab small { display: block; color: var(--texto-2); font-weight: 600; }
   .estado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

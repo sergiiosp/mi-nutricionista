@@ -54,7 +54,7 @@
   }
 
   function aplicarAjuste(n) {
-    actualizar((e) => { e.perfil.ajusteKcal = (e.perfil.ajusteKcal || 0) + n; });
+    actualizar((e) => { e.perfil.ajusteKcal = (e.perfil.ajusteKcal || 0) + n; e.perfil.ajusteDesde = hoy; });
     reajustarPlan();
     anotarDiario('manual', `${n > 0 ? 'Subes' : 'Bajas'} ${Math.abs(n)} kcal a mano`, rec.texto);
     avisar(`Ajuste aplicado (${n > 0 ? '+' : ''}${n} kcal)`, '✅');
@@ -177,7 +177,7 @@
     {:else}
       <p class="pie-nota">Con dos registros verás la gráfica.</p>
     {/if}
-    <p class="pie-nota">Esperado con tu plan: {o.cambioSemanalKg > 0 ? '+' : ''}{num(o.cambioSemanalKg, 2)} kg/semana.</p>
+    <p class="pie-nota">Esperado con tu plan: {o.cambioSemanalKg > 0 ? '+' : ''}{num(o.cambioSemanalKg, 2)} kg/semana.{$estado.perfil.objetivo === 'ganar' ? ' Buscamos de 0,2 a 0,3: si en tres semanas no llegas, te propongo 150 kcal más.' : ''}</p>
   </div>
 {/if}
 

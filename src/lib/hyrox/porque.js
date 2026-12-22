@@ -103,10 +103,32 @@ const PORQUE = {
 
 const EN_CASA = {
   corto: 'Fuerza primero, músculo después y un WOD corto',
-  objetivo: 'Ganar músculo y llegar al box con fuerza y con tus marcas apuntadas.',
+  objetivo: 'Ganar fuerza y músculo sin perder el motor.',
   estimulo: 'Un ejercicio pesado con descansos largos, unas series para crecer y un final corto que sube el pulso.',
   acabar: 'Con 1 o 2 repeticiones guardadas en cada serie y el WOD fuerte pero con buena técnica.',
 };
 
+// Temporada de fuerza y músculo
+const TEMPORADA = {
+  X: {
+    corto: 'Motor: series fuertes y estaciones con técnica',
+    objetivo: 'Mantener y subir tu fondo sin correr muchos kilómetros.',
+    estimulo: 'Las series suben tu consumo máximo de oxígeno; las estaciones te enseñan a trabajar cansado.',
+    acabar: 'Cansado de respiración, no de piernas: el jueves toca pesas otra vez.',
+  },
+  S: {
+    corto: 'El día de ganar músculo: pecho, espalda, hombros y brazos',
+    objetivo: 'Dar a todo el torso las series que le faltan entre semana.',
+    estimulo: 'Muchas series cerca del fallo, sin prisa y con la bajada controlada. Crece si llegas a tu proteína.',
+    acabar: 'Con el torso cargado y 1 o 2 repeticiones guardadas en cada serie.',
+  },
+  R: {
+    corto: 'Suave: mantiene tu base y ayuda a recuperar',
+    objetivo: 'No perder lo que has ganado corriendo mientras la prioridad es el músculo.',
+    estimulo: 'Zona 2: corazón y piernas trabajan sin sumar cansancio.',
+    acabar: 'Mejor que cuando empezaste, hablando sin ahogarte.',
+  },
+};
+
 /** El porqué de una sesión (null si es un entreno registrado sin plan). */
-export const porqueDe = (s) => (s?.enCasa ? EN_CASA : PORQUE[s?.tipo] || null);
+export const porqueDe = (s) => (s?.enCasa ? EN_CASA : TEMPORADA[s?.temporada] && !s.sinGym ? TEMPORADA[s.temporada] : PORQUE[s?.tipo] || null);

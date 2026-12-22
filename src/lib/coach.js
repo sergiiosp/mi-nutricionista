@@ -82,6 +82,9 @@ export function explicarPlan(e, o, hoy) {
   ];
 
   // ── Dónde estás ──
+  // En la temporada de fuerza cuentan solo sus semanas (numeradas desde 1)
+  const semanasV = sem?.n ? plan.semanas.filter((w) => w.n) : plan?.semanas || [];
+  const totalV = sem?.n ? semanasV.length : plan?.N;
   const donde = [];
   donde.push({
     titulo: 'Tu objetivo', cifra: OBJETIVOS[obj]?.nombre || obj,
@@ -89,13 +92,13 @@ export function explicarPlan(e, o, hoy) {
     detalle: [cambio ? `Desde el ${fechaCorta(cambio.desde)}: grasa ${cambio.grasaKg != null ? `${signo(cambio.grasaKg)} kg` : '—'}, músculo ${cambio.musculo != null ? `${signo(cambio.musculo)} kg` : '—'}, peso ${cambio.peso != null ? `${signo(cambio.peso)} kg` : '—'}.` : 'Con 3 mediciones en 2 semanas verás la tendencia de grasa y músculo.'],
   });
   if (plan && sem) {
-    const N = plan.N;
+    const N = totalV;
     const fase = FASES[sem.fase];
     const dias = plan.carrera ? diasEntre(hoy, plan.carrera) : null;
     const tramos = [];
-    for (const w of plan.semanas) { const u = tramos.at(-1); if (u?.fase === w.fase) u.hasta = w.w + 1; else tramos.push({ fase: w.fase, desde: w.w + 1, hasta: w.w + 1 }); }
+    for (const w of semanasV) { const u = tramos.at(-1); if (u?.fase === w.fase) u.hasta = nSem(w); else tramos.push({ fase: w.fase, desde: nSem(w), hasta: nSem(w) }); }
     donde.push({
-      titulo: 'Tu HYROX', cifra: `Semana ${sem.w + 1} de ${N}`,
+      titulo: sem.n ? 'Tu temporada' : 'Tu HYROX', cifra: `Semana ${nSem(sem)} de ${N}`,
       texto: `Fase ${fase.nombre.toLowerCase()}: ${fase.desc.toLowerCase()}.${dias != null && dias >= 0 ? ` Quedan ${dias} días para la carrera (${fechaCorta(plan.carrera)}).` : ''}`,
       detalle: [
         `El plan va por fases: ${tramos.map((x) => `${FASES[x.fase].nombre.toLowerCase()} (semanas ${x.desde}-${x.hasta})`).join(', ')}.`,
@@ -131,7 +134,7 @@ export function explicarPlan(e, o, hoy) {
     mes.push({
       titulo: 'Tu entreno', cifra: `${prox.length} semanas`,
       texto: capital(agrupar(prox).map((g) => `${g.desde === g.hasta ? `semana ${g.desde}` : `semanas ${g.desde} a ${g.hasta}`}: ${g.deload ? 'descarga' : FASES[g.fase].nombre.toLowerCase()}`).join('; ')) + '.',
-      detalle: prox.map((w) => `Semana ${w.w + 1}: ${w.sesiones.filter((s) => s.tipo !== 'carrera').length} sesiones, ${num(w.volumen / 60, 1)} h${w.deload ? ' · descarga' : ''}`),
+      detalle: prox.map((w) => `Semana ${nSem(w)}: ${w.sesiones.filter((s) => s.tipo !== 'carrera').length} sesiones, ${num(w.volumen / 60, 1)} h${w.deload ? ' · descarga' : ''}`),
     });
   }
   const eventosMes = [
@@ -198,13 +201,13 @@ export function explicarPlan(e, o, hoy) {
   const visual = {};
   if (plan && sem) {
     const tramos = [];
-    for (const w of plan.semanas) { const u = tramos.at(-1); if (u?.fase === w.fase) u.hasta = w.w + 1; else tramos.push({ fase: w.fase, nombre: FASES[w.fase].nombre, desde: w.w + 1, hasta: w.w + 1 }); }
+    for (const w of semanasV) { const u = tramos.at(-1); if (u?.fase === w.fase) u.hasta = nSem(w); else tramos.push({ fase: w.fase, nombre: FASES[w.fase].nombre, desde: nSem(w), hasta: nSem(w) }); }
     const clave = [...sem.sesiones].filter((s) => s.tipo !== 'carrera').sort((a, b) => (b.rpe || 0) - (a.rpe || 0) || b.duracion - a.duracion)[0];
     visual.portada = {
-      semana: sem.w + 1, total: plan.N, fase: FASES[sem.fase].nombre, desc: FASES[sem.fase].desc, deload: !!sem.deload,
+      semana: nSem(sem), total: totalV, fase: FASES[sem.fase].nombre, desc: FASES[sem.fase].desc, deload: !!sem.deload,
       dias: plan.carrera ? diasEntre(hoy, plan.carrera) : null, carrera: plan.carrera, tramos,
       foto: `img/sesiones/${clave && FOTOS[clave.tipo] ? clave.tipo : 'carrera'}.webp`,
-      semanas: plan.semanas.map((w) => ({ n: w.w + 1, fase: w.fase, vol: w.volumen || 0, deload: !!w.deload })),
+      semanas: semanasV.map((w) => ({ n: nSem(w), fase: w.fase, vol: w.volumen || 0, deload: !!w.deload })),
     };
   }
   // La semana, día a día: sesión, kcal del menú y si ya está hecha
@@ -261,7 +264,7 @@ export function explicarPlan(e, o, hoy) {
   }
   // Diario del coach: lo que ha cambiado en tu plan y por qué (y los ajustes automáticos del entreno)
   const ICONO_DIARIO = { gasto: 'trending-up', peso: 'scale', libre: 'party-popper', forma: 'heart-pulse', perfil: 'user', manual: 'pencil', entreno: 'dumbbell' };
-  const auto = (plan?.semanas || []).filter((w) => w.ajuste?.motivo && w.lunes <= hoy).map((w) => ({ fecha: w.lunes, tipo: 'entreno', titulo: `Semana ${w.w + 1}: ${w.ajuste.factor > 1 ? 'más' : 'menos'} volumen`, motivo: w.ajuste.motivo }));
+  const auto = (plan?.semanas || []).filter((w) => w.ajuste?.motivo && w.lunes <= hoy).map((w) => ({ fecha: w.lunes, tipo: 'entreno', titulo: `Semana ${nSem(w)}: ${w.ajuste.factor > 1 ? 'más' : 'menos'} volumen`, motivo: w.ajuste.motivo }));
   visual.diario = [...(e.diario || []), ...auto]
     .sort((a, b) => b.fecha.localeCompare(a.fecha))
     .map((d) => ({ ...d, icono: ICONO_DIARIO[d.tipo] || (d.tipo.startsWith('ev-') ? 'flag' : d.tipo.startsWith('vi-') ? 'map-pin' : d.tipo.startsWith('repaso') ? 'clipboard-list' : 'sparkles') }));
@@ -284,9 +287,9 @@ export function explicarPlan(e, o, hoy) {
   return {
     visual,
     lunes,
-    cabecera: plan && sem ? `Semana ${sem.w + 1} de ${plan.N}` : 'Tu semana',
+    cabecera: plan && sem ? `Semana ${nSem(sem)} de ${totalV}` : 'Tu semana',
     // El nombre de la tarjeta de Hoy y del aviso de los lunes: «Tu semana · 5 de 6»
-    etiqueta: plan && sem ? `Tu semana · ${sem.w + 1} de ${plan.N}` : 'Tu semana',
+    etiqueta: plan && sem ? `Tu semana · ${nSem(sem)} de ${totalV}` : 'Tu semana',
     resumen,
     secciones: [
       { id: 'semana', titulo: 'Esta semana', icono: 'calendar-days', items: semana },
@@ -299,12 +302,13 @@ export function explicarPlan(e, o, hoy) {
 }
 
 /** Semanas seguidas de la misma fase (y descarga aparte), para contarlo como lo diría un entrenador. */
+const nSem = (w) => w.n ?? w.w + 1; // la temporada numera sus semanas desde 1
 function agrupar(semanas) {
   const g = [];
   for (const w of semanas) {
     const u = g.at(-1);
-    if (u && u.fase === w.fase && u.deload === !!w.deload) u.hasta = w.w + 1;
-    else g.push({ fase: w.fase, deload: !!w.deload, desde: w.w + 1, hasta: w.w + 1 });
+    if (u && u.fase === w.fase && u.deload === !!w.deload) u.hasta = nSem(w);
+    else g.push({ fase: w.fase, deload: !!w.deload, desde: nSem(w), hasta: nSem(w) });
   }
   return g;
 }

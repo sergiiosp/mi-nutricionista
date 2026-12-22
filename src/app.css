@@ -279,7 +279,6 @@ hr { border: 0; border-top: 1px solid var(--linea); margin: 14px 0; }
 @media (hover: hover) and (pointer: fine) { .boton-texto:hover { background: var(--superficie-3); } }
 .enlace { background: none; border: 0; color: var(--primario); text-decoration: none; cursor: pointer; padding: 0; font-weight: 500; }
 .acciones-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.acciones-plan { display: grid; gap: 10px; margin-top: 18px; }
 
 /* ── Formularios ─────────────────────────────────────────────────────────── */
 .campo { display: grid; gap: 6px; margin: 12px 0; position: relative; }

@@ -26,8 +26,8 @@ export const TIPOS = {
 
 /** Lo que se guarda de una sesión al registrarla, para que no cambie aunque cambie el plan. */
 export function copiaSesion(s) {
-  const { tipo, titulo, emoji, color, rpe, duracion, distancia, calentamiento, bloques, vueltaCalma, notas, ejercicios, sinGym, met, enCasa } = s;
-  return structuredClone({ ...(met ? { met } : {}), ...(enCasa ? { enCasa } : {}), tipo, titulo, emoji, color, rpe, duracion, distancia, calentamiento, bloques, vueltaCalma, notas, ejercicios, sinGym });
+  const { tipo, titulo, emoji, color, rpe, duracion, distancia, calentamiento, bloques, vueltaCalma, notas, ejercicios, sinGym, met, enCasa, temporada, suave, pareja } = s;
+  return structuredClone({ ...(met ? { met } : {}), ...(enCasa ? { enCasa } : {}), ...(temporada ? { temporada } : {}), ...(suave ? { suave } : {}), ...(pareja ? { pareja } : {}), tipo, titulo, emoji, color, rpe, duracion, distancia, calentamiento, bloques, vueltaCalma, notas, ejercicios, sinGym });
 }
 
 const MATERIAL_DE = { ski: 'ski', push: 'sled', pull: 'sled', row: 'row', wallballs: 'wallball', farmers: 'kettlebell', lunges: 'sandbag' };

@@ -15,6 +15,13 @@ export function estadoRevision(e, hoy) {
   const dias = base ? diasEntre(base, hoy) : null;
   const enCurso = e.revision?.inicio || null;
   const pospuesta = e.revisionPospuesta && sumarDias(e.revisionPospuesta, 3) > hoy;
+  // Temporada: la revisión va con el final de cada bloque (semana suave), no cada 28 días
+  const fechas = e.revisionFechas || [];
+  if (fechas.length && hoy < sumarDias(fechas.at(-1), CADA)) {
+    const ahora = fechas.filter((f) => f <= hoy).at(-1);
+    const tocaYa = !!enCurso || (!!ahora && !(ultima >= ahora));
+    return { toca: tocaYa, aviso: tocaYa && !pospuesta, enCurso, ultima, proxima: fechas.find((f) => f > hoy) || (tocaYa ? ahora : sumarDias(fechas.at(-1), CADA)), dias };
+  }
   // Al empezar un bloque (p. ej. tras una carrera), una revisión de partida: fotos y báscula de referencia
   const partida = !!e.revisionDesde && hoy >= e.revisionDesde && !(ultima >= e.revisionDesde);
   const toca = !!enCurso || partida || (dias != null && dias >= (ultima ? CADA : 14));

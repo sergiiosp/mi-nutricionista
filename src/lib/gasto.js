@@ -16,7 +16,9 @@ export const MINIMOS = { dias: 10, pesajes: 5, semanas: 2 };
 export function gastoReal(e, objetivos, hoy) {
   const desde = sumarDias(hoy, -VENTANA);
   const fechas = Array.from({ length: VENTANA }, (_, i) => sumarDias(desde, i));
-  const dias = fechas.map((f) => resumenDia(e, objetivos, f)).filter((r) => r && r.m.kcal >= r.od.kcal * 0.6);
+  // Los días con una comida libre no cuentan: comiste más de lo que quedó apuntado
+  const libre = (f) => e.perfil?.comidasLibres?.some((x) => x.fecha === f);
+  const dias = fechas.filter((f) => !libre(f)).map((f) => resumenDia(e, objetivos, f)).filter((r) => r && r.m.kcal >= r.od.kcal * 0.6);
   const pesos = (e.pesos || []).filter((p) => p.fecha >= desde && p.fecha < hoy);
   const t = tendencia(pesos, VENTANA);
   const faltan = { dias: Math.max(0, MINIMOS.dias - dias.length), pesajes: Math.max(0, MINIMOS.pesajes - pesos.length), semanas: t && t.dias >= MINIMOS.semanas * 7 ? 0 : MINIMOS.semanas };
