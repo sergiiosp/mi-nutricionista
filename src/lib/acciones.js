@@ -1,4 +1,5 @@
 // Acciones de alto nivel sobre el estado (marcar comidas, saltar, cambiar platos, crear menús).
+import { VERSION_NUEVA } from '../data/recetas-carta.js';
 import { get } from 'svelte/store';
 import { estado, actualizar, registroDePlan, borrarRegistro, anotarDiario, horaActual } from '../stores/estado.js';
 import { avisar, celebrar } from '../stores/ui.js';
@@ -705,6 +706,53 @@ export function proteinaNoche2026() {
     if (dHoy) dHoy.perfilFijo = { ...(dHoy.perfilFijo || {}), recenaP: null };
     x.perfil = { ...x.perfil, recenaP: 0.25 };
     x.migraciones = { ...x.migraciones, proteinaNoche2026: true };
+  });
+}
+
+// Carta nueva (Sergio, 22-dic): fuera el pavo, el brócoli (y las bolsas de verdura que lo llevan), las alubias, el
+// tofu crujiente y el chili; reparto de proteínas por semana y su caldo casero con la cena. En el menú ya hecho,
+// desde mañana, solo cambian los platos que llevan algo de eso (lo demás ya está comprado); el de hoy no se toca y el
+// segundo táper de lo que ya cocinó hoy, tampoco. Una sola vez
+const PAVO = ['pavo_fiambre', 'pavo_pechuga', 'pavo_finas_lonchas', 'pavo_bajo_sal', 'pavo_extrafino', 'lomo_pavo', 'jamon_pavo', 'longaniza_pavo', 'pavo_horno_lena', 'pavo_marinado', 'solomillo_pavo_congelado'];
+// Bolsas y preparados que suelen llevar brócoli o pimiento rojo: tampoco como cambio de otro alimento
+const MEZCLAS = ['wok_verduras', 'salteado_verduras', 'verduras_asadas', 'parrillada_verduras', 'menestra', 'coliflor_brocoli_zanahoria', 'pimiento_congelado', 'pimientos_asados', 'pisto', 'pisto_congelado', 'salteado_rustico', 'arroz_verduras_congelado', 'gnocchi_pollo_verduras', 'relleno_fajitas_pollo', 'salteado_pollo', 'hummus_piquillo'];
+const FUERA_CARTA = [...PAVO, ...MEZCLAS, 'brocoli', 'brocoli_fresco', 'alubias', 'alubias_pintas'];
+export function carta2026() {
+  const e = get(estado);
+  if (!e.perfil || e.migraciones?.carta2026) return;
+  const hoy = hoyISO();
+  const nueva = (id) => VERSION_NUEVA[id] || id;
+  actualizar((x) => {
+    const dHoy = x.plan?.dias.find((d) => d.fecha === hoy);
+    if (dHoy) dHoy.perfilFijo = { ...(dHoy.perfilFijo || {}), caldo: false };
+    x.perfil = {
+      ...x.perfil, caldo: true, proteinasSemana: { pollo: 6, ternera: 2, cerdo: 2, huevo: 2, atun: 2 },
+      noMeGusta: [...new Set([...(x.perfil.noMeGusta || []), ...FUERA_CARTA])],
+      recetasNo: [...new Set([...(x.perfil.recetasNo || []), 'tofu-wok-arroz', 'chili-ternera-arroz'])],
+      ...(x.perfil.preferidasPre ? { preferidasPre: x.perfil.preferidasPre.map(nueva) } : {}),
+    };
+    x.favoritas = [...new Set((x.favoritas || []).map(nueva))];
+    x.migraciones = { ...x.migraciones, carta2026: true };
+  });
+  if (!get(estado).plan) return;
+  const plan = structuredClone(get(estado).plan); // como estaba antes de cambiar nada
+  const comidaDe = (d) => d?.comidas.find((c) => c.franja === 'comida');
+  let antes = null; // el táper: si el de ayer cambió, el de hoy cambia por el mismo plato
+  plan.dias.forEach((d, i) => {
+    if (d.fecha <= hoy) return;
+    for (const c of d.comidas) {
+      if (c.libre || c.ingredientes.every((ing) => !FUERA_CARTA.includes(ing.a))) continue;
+      const ayer = plan.dias[i - 1];
+      const segundo = c.franja === 'comida' && comidaDe(ayer)?.recetaId === c.recetaId && !comidaDe(ayer)?.libre;
+      if (segundo && ayer.fecha === hoy) continue; // ya está cocinado
+      let id = segundo && antes ? antes : VERSION_NUEVA[c.recetaId];
+      if (!id) {
+        const y = get(estado);
+        id = alternativas(y.plan, i, c.franja, y.perfil, calcularObjetivos(y.perfil), proveedorDe(y), y.favoritas || [], viajesDe(y))[0]?.comida.recetaId;
+      }
+      if (c.franja === 'comida') antes = id;
+      if (id) ponerEnMenu(i, c.franja, id);
+    }
   });
 }
 

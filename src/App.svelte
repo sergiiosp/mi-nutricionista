@@ -77,6 +77,8 @@
     window.scrollTo(0, 0);
   });
 
+  // Las listas (alergias, gustos), sin mirar el orden: el cuestionario las devuelve ordenadas a su manera
+  const valor = (v) => JSON.stringify(Array.isArray(v) ? [...v].sort() : v);
   const CLAVES_MENU = ['comidas', 'dieta', 'alergias', 'noMeGusta', 'tiempoMax', 'sobras', 'presupuesto', 'condiciones'];
 
   function terminarCuestionario(perfil, esEdicion) {
@@ -87,7 +89,7 @@
     });
     editando = false;
     if (esEdicion) anotarDiario('perfil', 'Actualizaste tus datos', 'Recalculo kcal, macros y horario con lo nuevo.');
-    if (!esEdicion || !$estado.plan || CLAVES_MENU.some((k) => JSON.stringify(anterior?.[k]) !== JSON.stringify(perfil[k]))) {
+    if (!esEdicion || !$estado.plan || CLAVES_MENU.some((k) => valor(anterior?.[k]) !== valor(perfil[k]))) {
       crearPlan();
       avisar(esEdicion ? 'Perfil guardado y menú nuevo creado' : '¡Tu plan está listo!', '🎉');
     } else {

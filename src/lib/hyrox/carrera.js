@@ -165,7 +165,7 @@ export function nutricionDiaCarrera(perfil, horaSalida = '10:00', duracionMin = 
   items.push({ min: -20, emoji: '🔥', titulo: 'Calentamiento', texto: '15 min de trote suave, movilidad y 2 progresiones. Sorbos de agua.' });
   if (duracionMin > 75) items.push({ min: 45, emoji: '🧃', titulo: 'Durante la carrera', texto: 'Tras la estación 4 (burpees), un gel (25 g) con agua en el roxzone. Sorbos de agua o isotónica cuando la veas.' });
   else items.push({ min: 30, emoji: '🧃', titulo: 'Durante la carrera', texto: 'Con menos de 75 min no necesitas comer: sorbos de agua en el roxzone si te apetece.' });
-  items.push({ min: duracionMin + 30, emoji: '🥤', titulo: 'Recuperación', texto: `En la primera hora: ${g(1)} g de hidratos y ${g(0.3)} g de proteína (bocadillo de pavo con zumo o un plátano). Bebe 1,5 veces el peso perdido.` });
+  items.push({ min: duracionMin + 30, emoji: '🥤', titulo: 'Recuperación', texto: `En la primera hora: ${g(1)} g de hidratos y ${g(0.3)} g de proteína (bocadillo de jamón cocido con zumo o un plátano). Bebe 1,5 veces el peso perdido.` });
   return items.map((x) => ({ ...x, hora: aHora(salida + x.min) })).sort((a, b) => a.min - b.min);
 }
 

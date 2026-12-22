@@ -140,6 +140,15 @@ export function planBatch(plan, desde, dias = 4, aparatos = undefined) {
       lineas: [{ texto: `${huevosCocidos} huevos`, cuando: '', como: comoCocinar('huevo', aparatos) }],
     });
   }
+  // El domingo, su olla de caldo para las noches de la semana (perfil.caldo)
+  if (new Date(`${desde}T12:00:00`).getDay() === 0 && seleccion.some((d) => d.comidas.some((c) => !c.libre && c.ingredientes.some((i) => i.a === 'caldo_casero')))) {
+    tareas.push({
+      tipo: 'base', orden: -1, emoji: '🍲', titulo: 'Tu caldo de la semana', minutos: 10,
+      conserva: 'Enfríalo rápido y a la nevera: 3-4 días. Las tazas del jueves en adelante, al congelador el mismo domingo.',
+      nutriente: 'Ya frío, retira la capa de grasa de arriba: queda una taza de unas 20 kcal.',
+      lineas: [{ texto: '2 litros', cuando: 'una taza cada noche', como: { aparato: 'olla', texto: 'Carcasa, puerro, zanahoria, apio y cebolla con 2,5 litros de agua: 90 minutos a fuego suave sin remover. Cuela y sala al final. Si compraste la carcasa el lunes, congélala ese día y pásala a la nevera el sábado.' } }],
+    });
+  }
   tareas.sort((a, b) => a.orden - b.orden);
   const notas = [];
   if (Object.keys(pasta).length) notas.push({ emoji: '🍝', titulo: 'La pasta, mejor el mismo día', texto: 'Se pasa si la cueces antes. Ten la salsa hecha y cuece la pasta en 10 minutos.' });

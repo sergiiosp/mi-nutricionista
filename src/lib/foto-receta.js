@@ -3,6 +3,6 @@
 import { FOTOS_RECETAS } from '../data/fotos.js';
 
 export function fotoReceta(receta) {
-  const id = receta?.sinFoto ? receta.fotoAdaptada : receta?.id;
+  const id = receta?.sinFoto ? receta.fotoAdaptada : FOTOS_RECETAS[receta?.id] ? receta.id : receta?.foto; // (o la del plato del que sale)
   return id && FOTOS_RECETAS[id] ? `img/recetas/${id}.webp` : null;
 }

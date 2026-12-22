@@ -8,8 +8,9 @@
 // tiempo: minutos aproximados · batch: aguanta bien en táper 2-3 días
 
 import { RECETAS_VARIEDAD } from './recetas-variedad.js';
+import { RECETAS_CARTA, versionesNuevas } from './recetas-carta.js';
 
-export const RECETAS = [
+const BASE = [
 
   // ── Sin olla: microondas, air fryer, plancha o sin cocinar ───────────────
   {
@@ -72,7 +73,7 @@ export const RECETAS = [
     pasos: [
       'Patatas en su bolsa al microondas 6-8 minutos.',
       'Judías verdes en un bol tapado con un poco de agua: 4-5 minutos al microondas.',
-      'Los filetes de lomo a la plancha bien caliente, 3 minutos por lado. Sirve con el aceite, ajo y perejil.',
+      'El lomo, untado con media cucharadita de ajo en polvo, sal y pimienta, a la plancha bien caliente, 3 minutos por lado. Mezcla el aceite con 2 cucharaditas de perejil y un chorrito de limón, y échalo por encima.',
     ],
   },
   {
@@ -1202,7 +1203,7 @@ export const RECETAS = [
     especias: ['sal', 'pimenton', 'oregano', 'ajo_polvo'],
     pasos: [
       'Trocea las verduras y la patata, colócalas en una bandeja con el pollo encima.',
-      'Alíña con aceite, sal, pimentón, orégano y ajo en polvo.',
+      'Aliña con el aceite, sal, una cucharadita y media de pimentón, una de orégano y media de ajo en polvo, y mézclalo bien con las manos.',
       'Hornea 35 minutos a 200 °C, dando la vuelta a mitad.',
     ],
   },
@@ -1356,7 +1357,7 @@ export const RECETAS = [
     pasos: [
       'Cuece el arroz integral 30-35 minutos (o usa el que tengas hecho).',
       'Dora el solomillo en medallones con el aceite, 2-3 minutos por lado, y resérvalo.',
-      'En la misma sartén saltea cebolla, ajo y champiñones 6 minutos. Sirve con el solomillo y el arroz.',
+      'En la misma sartén saltea cebolla, ajo y champiñones 6 minutos con media cucharadita de pimentón y medio vaso de agua, para recoger el jugo de la carne. Sirve con el solomillo y el arroz.',
     ],
   },
   {
@@ -1641,3 +1642,6 @@ export const RECETAS = [
   // Más formas de cocinar lo de siempre (data/recetas-variedad.js)
   ...RECETAS_VARIEDAD,
 ];
+
+// Y la carta nueva, con las versiones sin pavo ni brócoli de los de siempre (data/recetas-carta.js)
+export const RECETAS = [...BASE, ...RECETAS_CARTA.map((r) => ({ ...r, carta: true })), ...versionesNuevas(BASE)];

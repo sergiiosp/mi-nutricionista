@@ -1,5 +1,5 @@
 // Generado por scripts/actualizar-precios.mjs — no editar a mano.
-export const PRECIOS_INFO = {"almacen":"mad1","actualizado":"2026-12-21T12:26:15.815Z"};
+export const PRECIOS_INFO = {"almacen":"mad1","actualizado":"2026-12-22T19:38:27.613Z"};
 export const PRECIOS = {
  "2622": {
   "nombre": "Burger de pollo",
@@ -104,6 +104,21 @@ export const PRECIOS = {
   "url": "https://tienda.mercadona.es/product/2849/filetes-lomo-cerdo-extra-tiernos-bandeja",
   "categoria": "Carne",
   "subcategoria": "Cerdo",
+  "disponible": true
+ },
+ "2853": {
+  "nombre": "Carcasa y espinazo de pollo",
+  "formato": "Bandeja · 0.82 kg",
+  "precio": 1.39,
+  "precioRef": 1.7,
+  "unidadRef": "kg",
+  "contenido": 820,
+  "unidadContenido": "g",
+  "aproximado": true,
+  "imagen": "https://prod-mercadona.imgix.net/images/5e85a7c4d66fe891192d6c6175a2f1a9.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/2853/carcasa-espinazo-pollo-bandeja",
+  "categoria": "Carne",
+  "subcategoria": "Aves y pollo",
   "disponible": true
  },
  "2868": {
@@ -406,6 +421,21 @@ export const PRECIOS = {
   "subcategoria": "Arroz",
   "disponible": true
  },
+ "5044": {
+  "nombre": "Arroz redondo Hacendado",
+  "formato": "Paquete · 1 kg",
+  "precio": 1.15,
+  "precioRef": 1.15,
+  "unidadRef": "kg",
+  "contenido": 1000,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/0daf43fb5761b823ce83c985930c97c9.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/5044/arroz-redondo-hacendado-paquete",
+  "categoria": "Arroz, legumbres y pasta",
+  "subcategoria": "Arroz",
+  "disponible": true
+ },
  "5063": {
   "nombre": "Arroz largo Hacendado",
   "formato": "Paquete · 1 kg",
@@ -480,6 +510,21 @@ export const PRECIOS = {
   "categoria": "Fruta y verdura",
   "subcategoria": "Fruta",
   "disponible": false
+ },
+ "5547": {
+  "nombre": "Tomillo Hacendado",
+  "formato": "Bote · 0.024 kg",
+  "precio": 1.05,
+  "precioRef": 4.375,
+  "unidadRef": "100 g",
+  "contenido": 24,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/23cda8ba2719d64662af5acde3485411.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/5547/tomillo-hacendado-bote",
+  "categoria": "Aceite, especias y salsas",
+  "subcategoria": "Especias",
+  "disponible": true
  },
  "5598": {
   "nombre": "Orégano Hacendado",
@@ -1454,6 +1499,21 @@ export const PRECIOS = {
   "url": "https://tienda.mercadona.es/product/14961/pan-molde-espelta-100-integral-hacendado-natural-paquete",
   "categoria": "Panadería y pastelería",
   "subcategoria": "Pan de molde y otras especialidades",
+  "disponible": true
+ },
+ "14981": {
+  "nombre": "Romero Hacendado",
+  "formato": "Bote · 0.035 kg",
+  "precio": 1.35,
+  "precioRef": 3.858,
+  "unidadRef": "100 g",
+  "contenido": 35,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/8c7d240713cf6b4dc87f4ae05c734fdc.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/14981/romero-hacendado-bote",
+  "categoria": "Aceite, especias y salsas",
+  "subcategoria": "Especias",
   "disponible": true
  },
  "15093": {
@@ -3031,6 +3091,21 @@ export const PRECIOS = {
   "subcategoria": "Especias",
   "disponible": true
  },
+ "34128": {
+  "nombre": "Albahaca Hacendado",
+  "formato": "Bote · 0.02 kg",
+  "precio": 1.25,
+  "precioRef": 6.25,
+  "unidadRef": "100 g",
+  "contenido": 20,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/666740b544111126529a014431ba81f4.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/34128/albahaca-hacendado-bote",
+  "categoria": "Aceite, especias y salsas",
+  "subcategoria": "Especias",
+  "disponible": true
+ },
  "34171": {
   "nombre": "Pimienta negra molida Hacendado",
   "formato": "Bote · 0.07 kg",
@@ -3087,6 +3162,21 @@ export const PRECIOS = {
   "aproximado": false,
   "imagen": "https://prod-mercadona.imgix.net/images/80a87e7bce4e1f5934028cbf635524e7.jpg?fit=crop&h=300&w=300",
   "url": "https://tienda.mercadona.es/product/34963/mezcla-semillas-hacendado-paquete",
+  "categoria": "Aperitivos",
+  "subcategoria": "Frutos secos y fruta desecada",
+  "disponible": true
+ },
+ "34964": {
+  "nombre": "Semillas sésamo tostado Hacendado",
+  "formato": "Paquete · 0.15 kg",
+  "precio": 1.5,
+  "precioRef": 10,
+  "unidadRef": "kg",
+  "contenido": 150,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/786bf68fb7643b1d54b7b524ebf8b55e.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/34964/semillas-sesamo-tostado-hacendado-paquete",
   "categoria": "Aperitivos",
   "subcategoria": "Frutos secos y fruta desecada",
   "disponible": true
@@ -4366,6 +4456,21 @@ export const PRECIOS = {
   "subcategoria": "Verdura",
   "disponible": true
  },
+ "69275": {
+  "nombre": "Apio verde",
+  "formato": "Manojo · 0.66 kg",
+  "precio": 1.45,
+  "precioRef": 2.2,
+  "unidadRef": "kg",
+  "contenido": 660,
+  "unidadContenido": "g",
+  "aproximado": true,
+  "imagen": "https://prod-mercadona.imgix.net/images/a601293be34844dafbb636e4f79b307f.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/69275/apio-verde-paquete",
+  "categoria": "Fruta y verdura",
+  "subcategoria": "Verdura",
+  "disponible": true
+ },
  "69297": {
   "nombre": "Ajos morados",
   "formato": "Malla · 0.25 kg",
@@ -4709,6 +4814,21 @@ export const PRECIOS = {
   "url": "https://tienda.mercadona.es/product/80942/tortillas-trigo-integrales-hacendado-paquete",
   "categoria": "Panadería y pastelería",
   "subcategoria": "Pan de molde y otras especialidades",
+  "disponible": true
+ },
+ "82219": {
+  "nombre": "Pan rallado Hacendado",
+  "formato": "Paquete · 0.75 kg",
+  "precio": 0.85,
+  "precioRef": 1.134,
+  "unidadRef": "kg",
+  "contenido": 750,
+  "unidadContenido": "g",
+  "aproximado": false,
+  "imagen": "https://prod-mercadona.imgix.net/images/fe031df985de4909241d4503364df110.jpg?fit=crop&h=300&w=300",
+  "url": "https://tienda.mercadona.es/product/82219/pan-rallado-hacendado-paquete",
+  "categoria": "Panadería y pastelería",
+  "subcategoria": "Pan tostado y rallado",
   "disponible": true
  },
  "82328": {

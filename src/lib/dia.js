@@ -120,7 +120,7 @@ const RAPIDOS = [
 // En la carga y el día de carrera, lo que falta suele ser hidrato: de poca fibra, sin grasa y sin lácteo
 const RAPIDOS_CARGA = [
   { a: 'zumo_naranja', g: 250 }, { a: 'platano', g: 110 }, { a: 'pan_blanco', g: 60 }, { a: 'miel', g: 20 },
-  { a: 'tortitas_arroz', g: 23 }, { a: 'tortitas_arroz', g: 46 }, { a: 'pavo_fiambre', g: 50 },
+  { a: 'tortitas_arroz', g: 23 }, { a: 'tortitas_arroz', g: 46 }, { a: 'pavo_fiambre', g: 50 }, { a: 'jamon_cocido_extra', g: 60 },
 ];
 // Proteína en polvo: solo si dices que la tienes
 const WHEY = [{ a: 'proteina_whey', g: 30 }, { a: 'proteina_whey', g: 45 }];

@@ -23,6 +23,9 @@ function nombreCorto(n = '') {
   return antes.includes(' ') ? antes : n.replace(/ \(.*?\)/g, '').split(',')[0];
 }
 
+// Una olla de caldo (unos 2 litros, para las noches de la semana): lo que se compra para hacerlo el domingo
+export const OLLA_CALDO = { carcasa_pollo: 820, puerro: 150, zanahoria: 200, apio: 80, cebolla: 100 };
+
 export function listaCompra(plan, dias = null) {
   const totales = {};
   const platos = {}; // para qué platos es cada cosa (la misma cesta sirve para recetas distintas)
@@ -34,6 +37,13 @@ export function listaCompra(plan, dias = null) {
       if (c.libre || recetaPorId[c.recetaId]?.fuera) continue; // comida libre o fuera: no se compra nada para ella
       const nombre = nombreCorto(recetaPorId[c.recetaId]?.nombre);
       for (const ing of c.ingredientes) {
+        if (ing.a === 'caldo_casero') { // no se compra: se hace el domingo, una olla para toda la semana
+          if (c.franja === 'cena' && new Date(`${dia.fecha}T12:00:00`).getDay() === 0) for (const [id, g] of Object.entries(OLLA_CALDO)) {
+            totales[id] = (totales[id] || 0) + g;
+            (platos[id] ||= new Set()).add('tu caldo');
+          }
+          continue;
+        }
         totales[ing.a] = (totales[ing.a] || 0) + ing.g;
         (platos[ing.a] ||= new Set()).add(ing.extra ? 'acompañamientos' : nombre);
       }

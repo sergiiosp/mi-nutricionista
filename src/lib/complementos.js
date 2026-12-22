@@ -36,7 +36,7 @@ export const refinado = (id) => REFINADO[id] || id;
 // Lo máximo que tiene sentido añadir de cada uno
 const MAX = { pan_blanco: 120, zumo_naranja: 330, platano: 220, kiwi: 170, mandarina: 210, pan_integral: 80, tortitas_maiz: 45, tortitas_arroz: 46, proteina_whey: 30, bebida_proteinas_fresa: 280, yogur_proteinas: 120, queso_batido: 200, gelatina_proteinas: 200, bebida_soja: 300, edamame: 150 };
 // Cómo se nombra en una frase («+ 4 tortitas de maíz y 1 plátano»)
-const NOMBRE = { tortitas_maiz: 'de maíz', tortitas_arroz: 'de arroz', pan_integral: 'de pan', pan_blanco: 'de pan', zumo_naranja: 'de zumo de naranja', proteina_whey: 'de proteína en batido', bebida_proteinas_fresa: 'de bebida +Proteínas', yogur_proteinas: 'de yogur +Proteínas', queso_batido: 'de queso batido', gelatina_proteinas: 'de gelatina +Proteínas', bebida_soja: 'de bebida de soja', edamame: 'de edamame' };
+const NOMBRE = { caldo_casero: 'de tu caldo', tortitas_maiz: 'de maíz', tortitas_arroz: 'de arroz', pan_integral: 'de pan', pan_blanco: 'de pan', zumo_naranja: 'de zumo de naranja', proteina_whey: 'de proteína en batido', bebida_proteinas_fresa: 'de bebida +Proteínas', yogur_proteinas: 'de yogur +Proteínas', queso_batido: 'de queso batido', gelatina_proteinas: 'de gelatina +Proteínas', bebida_soja: 'de bebida de soja', edamame: 'de edamame' };
 
 const TIPO_FRANJA = { desayuno: 'desayuno', media: 'snack', comida: 'comida', merienda: 'snack', cena: 'cena', recena: 'recena' };
 export const tipoFranja = (id) => TIPO_FRANJA[id] || id;

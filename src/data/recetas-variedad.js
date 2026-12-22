@@ -203,7 +203,7 @@ export const RECETAS_VARIEDAD = [
     especias: ['pimenton', 'sal', 'pimienta'],
     pasos: [
       'Patatas en gajos con el aceite y pimentón: air fryer a 200 °C, 18-20 minutos, removiendo a mitad.',
-      'Forma la hamburguesa con sal y pimienta y hazla a la plancha 3-4 minutos por lado, con la cebolla en aros.',
+      'Mezcla la carne con media cucharadita de ajo en polvo, media de pimentón, sal y pimienta, forma la hamburguesa y hazla a la plancha 3-4 minutos por lado, con la cebolla en aros.',
       'Sirve con la lechuga y la mostaza.',
     ],
   },

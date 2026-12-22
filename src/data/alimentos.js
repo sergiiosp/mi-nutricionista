@@ -68,6 +68,9 @@ export const ALIMENTOS = {
   tortilla_trigo: { nombre: 'Tortillas de trigo integrales', kcal: 290, p: 9, c: 45, g: 7, f: 6, grupo: 'hidrato', dieta: 'vegetal', al: ['gluten'], mercadona: '80942', unidad: { n: 'tortilla', pl: 'tortillas', g: 45 }, redondeo: 'unidad' },
   maiz: { nombre: 'Maíz dulce (lata)', kcal: 80, p: 2.9, c: 14, g: 1.2, f: 2.5, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '16712' },
 
+  arroz_redondo: { nombre: 'Arroz redondo', kcal: 350, p: 7, c: 78, g: 0.7, f: 1, grupo: 'hidrato', dieta: 'vegetal', al: [], mercadona: '5044' },
+  pan_rallado: { nombre: 'Pan rallado', kcal: 355, p: 12, c: 71, g: 1.8, f: 4, grupo: 'hidrato', dieta: 'vegetal', al: ['gluten'], mercadona: '82219', despensa: true },
+
   // ── Fruta ────────────────────────────────────────────────────────────────
   platano: { nombre: 'Plátano', kcal: 95, p: 1.2, c: 20, g: 0.3, f: 2, grupo: 'fruta', dieta: 'vegetal', al: [], mercadona: '3819', rendimiento: 0.68, unidad: { n: 'plátano', pl: 'plátanos', g: 110 } },
   manzana: { nombre: 'Manzana', kcal: 52, p: 0.3, c: 12, g: 0.2, f: 2.2, grupo: 'fruta', dieta: 'vegetal', al: ['fruta_piel'], mercadona: '8177', rendimiento: 0.9, unidad: { n: 'manzana', pl: 'manzanas', g: 170 } },
@@ -101,6 +104,7 @@ export const ALIMENTOS = {
   wok_verduras: { nombre: 'Wok de verduras (congelado)', kcal: 45, p: 2, c: 6, g: 1, f: 2.5, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '11617' },
   pisto: { nombre: 'Fritada / pisto', kcal: 80, p: 1.5, c: 7, g: 5, f: 2, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '17112' },
   esparragos: { nombre: 'Espárragos verdes', kcal: 20, p: 2.2, c: 2, g: 0.2, f: 2, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69656', rendimiento: 0.7 },
+  apio: { nombre: 'Apio', kcal: 14, p: 0.7, c: 1.5, g: 0.2, f: 1.6, grupo: 'verdura', dieta: 'vegetal', al: [], mercadona: '69275', rendimiento: 0.8 },
   aguacate: { nombre: 'Aguacate', kcal: 160, p: 2, c: 2, g: 15, f: 7, grupo: 'grasa', dieta: 'vegetal', al: [], mercadona: '3830', rendimiento: 0.7, unidad: { n: 'aguacate', pl: 'aguacates', g: 230 } },
 
   // ── Grasas ───────────────────────────────────────────────────────────────
@@ -110,6 +114,7 @@ export const ALIMENTOS = {
   crema_cacahuete: { nombre: 'Crema de cacahuete 100%', kcal: 595, p: 26, c: 10, g: 49, f: 8, grupo: 'grasa', dieta: 'vegetal', al: ['cacahuete'], mercadona: '16883' },
   // Sin producto en Mercadona: solo para cerrar la proteína del día si usas suplemento
   proteina_whey: { nombre: 'Proteína whey en polvo', kcal: 380, p: 75, c: 8, g: 6, f: 0, grupo: 'proteina', dieta: 'lacteo', al: ['lactosa'], unidad: { n: 'cacito', pl: 'cacitos', g: 30 } },
+  sesamo: { nombre: 'Sésamo tostado', kcal: 600, p: 20, c: 10, g: 52, f: 12, grupo: 'grasa', dieta: 'vegetal', al: [], mercadona: '34964', despensa: true },
   chia: { nombre: 'Semillas de chía', kcal: 490, p: 17, c: 8, g: 31, f: 34, grupo: 'grasa', dieta: 'vegetal', al: [], mercadona: '24561' },
 
   // ── Lácteos y bebidas ────────────────────────────────────────────────────
@@ -125,6 +130,9 @@ export const ALIMENTOS = {
   confitura: { nombre: 'Confitura de fresa 0% azúcares añadidos', kcal: 155, p: 0.5, c: 37, g: 0.2, f: 1, grupo: 'otros', dieta: 'vegetal', al: [], mercadona: '15093', despensa: true },
   salsa_soja: { nombre: 'Salsa de soja', kcal: 60, p: 7, c: 6, g: 0, f: 0, grupo: 'otros', dieta: 'vegetal', al: ['soja', 'gluten'], mercadona: '17360', medida: 'ml', despensa: true },
   caldo_pollo: { nombre: 'Caldo de pollo', kcal: 5, p: 0.6, c: 0.3, g: 0.2, f: 0, grupo: 'otros', dieta: 'carne', al: [], mercadona: '7313', medida: 'ml' },
+  // El caldo que Sergio hace los domingos (perfil.caldo): una taza con la cena. En la compra van sus ingredientes
+  caldo_casero: { nombre: 'Tu caldo casero', kcal: 8, p: 0.9, c: 0.4, g: 0.3, f: 0, grupo: 'otros', dieta: 'carne', al: [], medida: 'ml', unidad: { n: 'taza', pl: 'tazas', g: 250 } },
+  carcasa_pollo: { nombre: 'Carcasa de pollo (para el caldo)', kcal: 0, p: 0, c: 0, g: 0, f: 0, grupo: 'otros', dieta: 'carne', al: [], mercadona: '2853' },
   vinagre: { nombre: 'Vinagre de manzana', kcal: 20, p: 0, c: 0.5, g: 0, f: 0, grupo: 'otros', dieta: 'vegetal', al: [], mercadona: '4957', medida: 'ml', despensa: true },
   mostaza: { nombre: 'Mostaza de Dijon', kcal: 150, p: 7, c: 3, g: 11, f: 3, grupo: 'otros', dieta: 'vegetal', al: [], mercadona: '17228', despensa: true },
 };
@@ -144,6 +152,9 @@ export const ESPECIAS = {
   perejil: { nombre: 'Perejil' },
   limon: { nombre: 'Limón' },
   ajo_polvo: { nombre: 'Ajo granulado', mercadona: '86656' },
+  albahaca: { nombre: 'Albahaca seca', mercadona: '34128' },
+  romero: { nombre: 'Romero seco', mercadona: '14981' },
+  tomillo: { nombre: 'Tomillo seco', mercadona: '5547' },
 };
 
 // Frutos secos: cada uno por separado (hay quien tolera unos y otros no)

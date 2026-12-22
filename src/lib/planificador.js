@@ -59,6 +59,36 @@ export function estiloDe(receta) {
   return receta.estilo || ESTILOS.find(([, re]) => re.test(receta.nombre))?.[0] || 'casero';
 }
 
+// Familia de la proteína de un plato: para repartir la semana (perfil.proteinasSemana) y no repetir carne en el día
+const FAMILIAS = [['pollo', /pollo/], ['ternera', /ternera|vacuno/], ['cerdo', /cerdo|jamon|lomo/], ['huevo', /huevo|claras/], ['atun', /atun/]];
+export function familiaPlato(receta) {
+  const p = proteinaPrincipal(receta);
+  return p ? FAMILIAS.find(([, re]) => re.test(p))?.[0] || p : null;
+}
+
+/** Puntos por la variedad que pidió Sergio el 22-dic: su reparto de proteínas, ningún plato dos veces en la semana
+ * (salvo el táper), carnes distintas en la comida y la cena, y cenas cortas entre semana. */
+function puntosVariedad(receta, { franja, perfil, fecha, usos, semana, familias, familiasDia, largas, doble }) {
+  const cuotas = perfil.proteinasSemana;
+  if (!cuotas || !['comida', 'cena'].includes(franja.tipo)) return 0;
+  let s = semana.has(receta.id) ? -20 : usos[receta.id] ? -5 : 0; // (y lo de la semana pasada, que espere)
+  if (receta.carta) s += 3.5; // los platos nuevos, algo más a menudo
+  const f = familiaPlato(receta);
+  const van = familias[f] || 0;
+  const suma = doble ? 2 : 1; // la comida se hace para dos días
+  if (cuotas[f]) s += van + suma <= cuotas[f] ? 4 * (1 - van / cuotas[f]) : -7 * (van + suma - cuotas[f]);
+  else s -= 4;
+  if (familiasDia.includes(f)) s -= 8;
+  const finde = [0, 6].includes(new Date(`${fecha}T12:00:00`).getDay());
+  if (franja.tipo === 'cena') {
+    if (receta.tiempo > 20) s -= largas >= 2 ? 10 : 1.5;
+    if (receta.tiempo > 25 && !finde) s -= 8;
+    // El domingo hace caldo: esa noche, sopa de verdad
+    if (perfil.caldo && receta.id === 'sopa-pollo-fideos') s += new Date(`${fecha}T12:00:00`).getDay() === 0 ? 40 : -20;
+  } else if (perfil.caldo && receta.id === 'sopa-pollo-fideos') s -= 20;
+  return s;
+}
+
 export function candidatas(perfil, franja, { favoritas = [], viaje = null, especial = false } = {}) {
   const no = new Set(perfil.recetasNo || []); // platos que dijiste que no repetirías
   // Los platos de carga (tostadas con miel y zumo, arroz blanco con pollo…) solo en la carga y el día de carrera
@@ -127,6 +157,7 @@ function puntuar(receta, ctx) {
     s -= (estilos?.[e] || 0) * (e === 'casero' ? 0.4 : 1.2);
     if (prot && !n && enUso.has(prot)) s += 0.8;
   }
+  s += puntosVariedad(receta, ctx);
   if (perfil.presupuesto === 'ajustado') s -= ctx.costeRelativo(receta) * 2;
   if (perfil.sobras && franja.tipo === 'comida' && receta.batch) s += 0.8;
   if (franja.etiqueta === 'pre') {
@@ -171,7 +202,13 @@ export const recetaDelDia = (receta, objDia) => (diaEspecial(objDia) && !receta.
 function crearComida(receta, franja, objDia, obj = objetivoFranja(objDia, franja), perfil = null) {
   const r = recetaDelDia(receta, objDia);
   // Si el plato, sin desproporcionarse, no llega: un complemento que pegue (tortitas, pan, fruta, un batido…)
-  const ingredientes = r.fuera ? escalarReceta(r, obj).ingredientes : platoCompleto(r, obj, franja.tipo, perfil, { ligera: franja.ligera, carga: objDia?.carga, carrera: objDia?.carrera });
+  let ingredientes = r.fuera ? escalarReceta(r, obj).ingredientes : platoCompleto(r, obj, franja.tipo, perfil, { ligera: franja.ligera, carga: objDia?.carga, carrera: objDia?.carrera });
+  // Su caldo casero (perfil.caldo): en las cenas que llevan caldo, y si no, una taza aparte. Al mediodía no (son dos
+  // raciones con el táper, y la olla da para las noches)
+  if (perfil?.caldo && !r.fuera && !diaEspecial(objDia) && franja.tipo === 'cena') {
+    if (ingredientes.some((i) => i.a === 'caldo_pollo' && i.g >= 200)) ingredientes = ingredientes.map((i) => (i.a === 'caldo_pollo' ? { ...i, a: 'caldo_casero' } : i));
+    else ingredientes = [...ingredientes, { a: 'caldo_casero', g: 250, extra: true }];
+  }
   return { franja: franja.id, recetaId: receta.id, ingredientes, hora: franja.horaTexto, etiqueta: franja.etiqueta };
 }
 // Kcal que pone el complemento, frente al objetivo de la comida (mejor un plato que llegue solo)
@@ -281,6 +318,9 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
 
   const enUso = new Set();
   let atun = 0;
+  const semana = new Set();
+  const familias = {};
+  let largas = 0;
   const resultado = [];
   for (let d = 0; d < dias; d++) {
     const fecha = sumarDias(inicio, d);
@@ -288,6 +328,7 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
     const balance = balanceDia(objDia, horario.franjas);
     const proteinasDia = [];
     let platanosDia = 0;
+    const familiasDia = [];
     const comidas = [];
     for (const [idx, franja] of horario.franjas.entries()) {
       const obj = balance.objetivo(idx);
@@ -299,7 +340,7 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
         const lista = candidatas(perfil, franja, { favoritas, viaje, especial: diaEspecial(objDia) });
         if (lista.length) {
           const errorAjuste = (r) => comidaEscalada(r, franja, objDia, obj).error;
-          const ctx = { franja, usos, proteinasDia, perfil, aleatorio, costeRelativo, enUso, errorAjuste, prefs, favoritas: new Set(favoritas), estilos, carga: !!objDia.carga, carrera: !!objDia.carrera, platanosDia, atun };
+          const ctx = { franja, usos, proteinasDia, perfil, aleatorio, costeRelativo, enUso, errorAjuste, prefs, favoritas: new Set(favoritas), estilos, carga: !!objDia.carga, carrera: !!objDia.carrera, platanosDia, atun, fecha, semana, familias, familiasDia, largas, doble: !!perfil.sobras && !viaje && franja.tipo === 'comida' && d % 2 === 0 && d + 1 < dias };
           receta = lista.map((r) => [r, puntuar(r, ctx)]).sort((a, b) => b[1] - a[1])[0][0];
         }
       }
@@ -307,6 +348,13 @@ export function generarPlan(perfil, objetivos, { inicio, dias = 7, semilla = Dat
       usos[receta.id] = (usos[receta.id] || 0) + 1;
       if (['comida', 'cena'].includes(franja.tipo)) estilos[estiloDe(receta)] = (estilos[estiloDe(receta)] || 0) + 1;
       if (['comida', 'cena'].includes(franja.tipo) && conAtun(receta)) atun++;
+      if (['comida', 'cena'].includes(franja.tipo) && !esLibre(perfil, fecha, franja.id)) {
+        const f = familiaPlato(receta);
+        semana.add(receta.id);
+        familias[f] = (familias[f] || 0) + 1;
+        familiasDia.push(f);
+        if (franja.tipo === 'cena' && receta.tiempo > 20) largas++;
+      }
       const prot = proteinaPrincipal(receta);
       if (prot) proteinasDia.push(prot);
       for (const i of receta.ingredientes) enUso.add(i.a);

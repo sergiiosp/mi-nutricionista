@@ -36,7 +36,7 @@ function diaPopular(s, perfil) {
   items.push({ min: 0, icono: 'play', titulo: 'Salida', texto: lineasDe(s, 'La carrera').slice(1, 3).join('. ') + '.', lineas: lineasDe(s, 'Por dónde deberías pasar') });
   for (const km of geles) items.push({ min: Math.round((km * ritmo) / 60), icono: 'zap', titulo: `Gel en el km ${km}`, texto: 'Con agua del avituallamiento; sin parar del todo.' });
   items.push({ min: s.duracion, icono: 'trophy', titulo: 'Meta', texto: `Objetivo: ${hms(seg)}. Camina 10 min y no te pares en seco.` });
-  items.push({ min: s.duracion + 45, icono: 'cup-soda', titulo: 'Recuperación', texto: 'En la primera hora: hidratos y proteína (batido con plátano, bocadillo de pavo y fruta) y bebe bien.' });
+  items.push({ min: s.duracion + 45, icono: 'cup-soda', titulo: 'Recuperación', texto: 'En la primera hora: hidratos y proteína (batido con plátano, bocadillo de jamón cocido y fruta) y bebe bien.' });
   return { tipo: 'popular', nombre: s.titulo, hora: s.hora || '09:00', duracion: s.duracion, objetivo: hms(seg), salida, items: conHora(items, salida) };
 }
 
