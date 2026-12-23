@@ -604,6 +604,96 @@ export const FOTOS_RECETAS = {
   "autor": "Juan Emilio Prades Bel",
   "licencia": "CC BY 4.0",
   "fuente": "https://commons.wikimedia.org/wiki/File:Macarrones_con_salsa_de_tomate_frito_(Espa%C3%B1a).jpg"
+ },
+ "pollo-crujiente-miel-soja": {
+  "autor": "Fernando Aguilar",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/un-plato-rojo-cubierto-con-arroz-y-carne-ZhX8gMtQjwc"
+ },
+ "noodles-ternera-sesamo": {
+  "autor": "GoodEats YQR",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/pasta-with-sauce-on-white-ceramic-bowl-OO5XTmxh2Ng"
+ },
+ "arroz-frito-pollo-huevo": {
+  "autor": "Zoshua Colah",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/arroz-frito-con-verduras-en-el-plato-5Fii0b2wc3I"
+ },
+ "cerdo-agridulce-pina": {
+  "autor": "reyvenshots",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/alimentos-cocinados-en-un-recipiente-de-ceramica-marron-a0deAnzlgY4"
+ },
+ "bol-coreano-ternera": {
+  "autor": "Jason Leung",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/un-plato-de-arroz-pepinos-y-carne-en-una-mesa-VsSLnEO2Jxo"
+ },
+ "gnocchi-pollo-tomate": {
+  "autor": "Laura Peruchi",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/un-plato-blanco-cubierto-con-pasta-y-salsa-Etsdv1OFgEo"
+ },
+ "pollo-parmesana-espaguetis": {
+  "autor": "Dillon Kydd",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/hamburguesa-con-carne-en-plato-de-ceramica-negra-vO1Bq8vM7Xg"
+ },
+ "tagliatelle-solomillo-champis": {
+  "autor": "B R A Y D E N",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/un-plato-de-pasta-con-carne-y-queso-parmesano-KOJxUaZxosU"
+ },
+ "ternera-romero-patatas": {
+  "autor": "Bao Menglong",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/comida-cocinada-en-una-mesa-de-madera-marron-2NmWZAX98Pk"
+ },
+ "pollo-pimenton-patatas": {
+  "autor": "Branimir Petakov",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/pan-integral-con-frutos-amarillos-HB0IbmJyyI8"
+ },
+ "solomillo-ajillo-patatas": {
+  "autor": "Dan Dennis",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/una-bandeja-de-carne-y-patatas-sobre-una-mesa-vre7ufv6ekE"
+ },
+ "ternera-chimichurri-arroz": {
+  "autor": "Peter Bravo de los Rios",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/carne-a-la-brasa-con-verduras-y-rodajas-de-limon-TM6ais9xi7Q"
+ },
+ "lomo-adobado-huevo-patatas": {
+  "autor": "Gennady Zakharin",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/un-plato-blanco-cubierto-con-carne-y-huevos-i3N9LJuGIFs"
+ },
+ "arroz-meloso-pollo": {
+  "autor": "Faris Mohammed",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/sarten-de-pollo-O8OZsmNWSsg"
+ },
+ "pollo-ajillo-arroz-judias": {
+  "autor": "Eiliv Aceron",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/alitas-de-pollo-fritas-en-plato-redondo-de-ceramica-blanca-7cxSDJZ1YH0"
+ },
+ "pollo-airfryer-arroz-judias": {
+  "autor": "Bayu Syaits",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/cena-de-bol-de-arroz-con-pollo-a-la-parrilla-APkN840aeh4"
+ },
+ "pollo-teriyaki-arroz": {
+  "autor": "Mayte Baque",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/un-plato-de-pollo-y-arroz-en-una-mesa-RK_L7fq7E0A"
+ },
+ "wok-pollo-calabacin": {
+  "autor": "Ritupon Baishya",
+  "licencia": "Unsplash",
+  "fuente": "https://unsplash.com/es/fotos/pollo-salteado-con-cena-de-calabacin-PelTRZU0Ci0"
  }
 };
 
